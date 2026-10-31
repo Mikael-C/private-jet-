@@ -5,6 +5,17 @@ export interface FBOInfo {
   handler?: string;
   frequency?: string;
   address?: string;
+  verified?: boolean;
+}
+
+export interface OperationalRequirement {
+  isRestricted: boolean;
+  category: "Category C - Restricted" | "Special Crew Qualification" | "Alpine / Short Runway" | "High Elevation";
+  notice: string;
+  captainQualificationRequired: boolean;
+  weightPerformanceCritical: boolean;
+  curfewOrVfrOnly?: string;
+  recommendedAircraft?: string[];
 }
 
 export interface Airport {
@@ -20,6 +31,7 @@ export interface Airport {
   region: "europe" | "north-america" | "middle-east" | "asia-pacific" | "caribbean" | "africa" | "latin-america";
   keywords?: string[];
   fbo?: FBOInfo;
+  operationalRequirements?: OperationalRequirement;
 }
 
 export const airportsData: Airport[] = [
@@ -307,10 +319,29 @@ export const airportsData: Airport[] = [
     iata: "LTT",
     icao: "LFTZ",
     type: "airstrip",
-    typeLabel: "Luxury Riviera Executive Airstrip",
+    typeLabel: "Specialized Category C Riviera Airstrip",
     popular: true,
     region: "europe",
-    keywords: ["st tropez", "saint tropez", "la mole", "ramatuelle"]
+    keywords: ["st tropez", "saint tropez", "la mole", "ramatuelle", "lftz", "ltt", "french riviera", "var", "gassin", "pampelonne"],
+    operationalRequirements: {
+      isRestricted: true,
+      category: "Category C - Restricted",
+      notice:
+        "LFTZ operates under strict aerodrome certification and requires specialized pilot training and qualification. Charter quotes and flight confirmations to/from Saint-Tropez are subject to certified crew availability and precise aircraft payload/weight limitations.",
+      captainQualificationRequired: true,
+      weightPerformanceCritical: true,
+      curfewOrVfrOnly: "Daylight VFR only · Strict noise and 1,180m runway limitations",
+      recommendedAircraft: ["Pilatus PC-12 NGX", "Beechcraft King Air 350i", "Phenom 300E (subject to payload)", "Cessna Citation CJ2+/CJ3"],
+    },
+    fbo: {
+      name: "Saint-Tropez La Môle Executive Aviation Terminal (AGST / Espace VIP)",
+      phone: "+33 4 94 54 76 40",
+      email: "ops@sainttropez.aeroport.fr",
+      handler: "Société d'Exploitation de l'Aéroport de Saint-Tropez (SEAST)",
+      frequency: "118.130 MHz (Tower / AFIS)",
+      address: "31 Route du Canadel, 83310 La Môle, France",
+      verified: true
+    }
   },
   {
     id: "courchevel-altiport",
@@ -320,10 +351,29 @@ export const airportsData: Airport[] = [
     iata: "CVF",
     icao: "LFLJ",
     type: "altiport",
-    typeLabel: "High-Altitude Alpine Altiport",
+    typeLabel: "High-Altitude Alpine Altiport (18.6% Gradient)",
     popular: true,
     region: "europe",
-    keywords: ["courchevel", "altiport", "alps", "ski", "les trois vallees"]
+    keywords: ["courchevel", "altiport", "alps", "ski", "les trois vallees", "lflj", "cvf", "savoie"],
+    operationalRequirements: {
+      isRestricted: true,
+      category: "Category C - Restricted",
+      notice:
+        "High-elevation altiport with an 18.6% upward runway slope. Mandates specialized mountain pilot qualification and strict weather/weight performance clearance. Turboprop / STOL aircraft only.",
+      captainQualificationRequired: true,
+      weightPerformanceCritical: true,
+      curfewOrVfrOnly: "Daylight VFR only · Weather & mountain clearance dependent",
+      recommendedAircraft: ["Pilatus PC-12 NGX", "Vulcanair Aviator", "Twin Otter"],
+    },
+    fbo: {
+      name: "Courchevel Altiport VIP Terminal Services",
+      phone: "+33 4 79 08 26 02",
+      email: "altiport@courchevel.com",
+      handler: "Courchevel Alpine Aviation Operations",
+      frequency: "120.080 MHz",
+      address: "Rue de l'Altiport, 73120 Courchevel, France",
+      verified: true
+    }
   },
   {
     id: "chambery",
@@ -1908,27 +1958,39 @@ export const airportsData: Airport[] = [
 ];
 
 /**
+ * Helper to normalize string for flexible search matching:
+ * Strips punctuation, accents/diacritics, and collapses whitespace.
+ */
+function normalizeSearchText(text: string): string {
+  return text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "") // strip diacritics
+    .toLowerCase()
+    .replace(/[-_.,'/()]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
  * Search and rank airports by query string.
  * Supports matching IATA abbreviation, ICAO abbreviation, airport name, city, country, region, and keywords.
+ * Seamlessly handles abbreviations, hyphens, and multi-word terms (e.g. "lftz", "st tropez", "la mole", "new york").
  */
 export function searchAirports(rawQuery: string, limit = 15): Airport[] {
-  const query = rawQuery.trim().toLowerCase();
-  
-  if (!query) {
-    // Return a diverse selection of popular airports across regions, prominently including top African hubs
-    const africanHubs = airportsData.filter((a) => a.region === "africa" && a.popular);
-    const otherHubs = airportsData.filter((a) => a.region !== "africa" && a.popular);
-    
-    // Interleave African hubs with top international hubs
-    const combined: Airport[] = [];
-    const maxLen = Math.max(africanHubs.length, otherHubs.length);
-    for (let i = 0; i < maxLen; i++) {
-      if (africanHubs[i]) combined.push(africanHubs[i]);
-      if (otherHubs[i]) combined.push(otherHubs[i]);
-      if (combined.length >= limit * 2) break;
-    }
-    return combined.slice(0, limit);
+  const trimmed = rawQuery.trim();
+  if (!trimmed) {
+    // Return a diverse selection of popular airports across regions, prominently including top hubs
+    const popularHubs = airportsData.filter((a) => a.popular);
+    return popularHubs.slice(0, limit);
   }
+
+  // Extract bracketed IATA code if user pasted a full display string like "London Farnborough (FAB)"
+  const bracketMatch = trimmed.match(/\(([A-Z]{3,4})\)/i);
+  const targetCode = bracketMatch ? bracketMatch[1].toLowerCase() : "";
+
+  const normQuery = normalizeSearchText(trimmed);
+  const queryTokens = normQuery.split(" ").filter(Boolean);
+  const rawLower = trimmed.toLowerCase();
 
   const matches: { airport: Airport; score: number }[] = [];
 
@@ -1941,71 +2003,87 @@ export function searchAirports(rawQuery: string, limit = 15): Airport[] {
     const region = (airport.region || "").toLowerCase();
     const keywords = (airport.keywords || []).map((k) => k.toLowerCase());
 
+    const normCity = normalizeSearchText(airport.city);
+    const normName = normalizeSearchText(airport.name);
+    const normCountry = normalizeSearchText(airport.country);
+    const normKeywords = keywords.map(normalizeSearchText);
+
     let score = 0;
 
-    // Exact IATA match (e.g. user typed "fab" or "nce" or "los")
-    if (iata === query) {
-      score += 1000;
-    } 
-    // Exact ICAO match (e.g. user typed "eglf" or "dnmm")
-    else if (icao === query) {
-      score += 900;
+    // Direct bracketed code match (e.g. pasted from display)
+    if (targetCode && (iata === targetCode || icao === targetCode)) {
+      score += 1500;
     }
-    // IATA starts with query
-    else if (iata.startsWith(query)) {
-      score += 500;
+
+    // Exact ICAO match (e.g. user typed "lftz" or "kase" or "eglf")
+    if (icao === rawLower || icao === normQuery) {
+      score += 1200;
     }
+
+    // Exact IATA match (e.g. user typed "fab" or "nce" or "ltt")
+    if (iata === rawLower || iata === normQuery) {
+      score += 1100;
+    }
+
     // ICAO starts with query
-    else if (icao.startsWith(query)) {
-      score += 450;
+    if (icao.startsWith(rawLower)) {
+      score += 600;
     }
-    // City exact match
-    else if (city === query) {
+
+    // IATA starts with query
+    if (iata.startsWith(rawLower)) {
+      score += 550;
+    }
+
+    // City exact or normalized match (e.g. "saint tropez" matches "Saint-Tropez")
+    if (city === rawLower || normCity === normQuery) {
+      score += 500;
+    } else if (normCity.startsWith(normQuery)) {
       score += 400;
-    }
-    // City starts with query (e.g. "lond" -> London, "lago" -> Lagos)
-    else if (city.startsWith(query)) {
+    } else if (normCity.includes(normQuery)) {
       score += 300;
     }
-    // City contains query
-    else if (city.includes(query)) {
-      score += 200;
-    }
-    // Name starts with query
-    else if (name.startsWith(query)) {
+
+    // Name match
+    if (normName === normQuery) {
+      score += 450;
+    } else if (normName.startsWith(normQuery)) {
+      score += 250;
+    } else if (normName.includes(normQuery)) {
       score += 180;
     }
-    // Name contains query
-    else if (name.includes(query)) {
-      score += 150;
-    }
-    // Region match (e.g. user typed "africa" or "african")
-    if (query === "africa" || query === "african" || (query.startsWith("afri") && region === "africa")) {
+
+    // Keywords match
+    if (keywords.includes(rawLower) || normKeywords.includes(normQuery)) {
       score += 350;
-    } else if (region.includes(query)) {
-      score += 150;
+    } else if (normKeywords.some((k) => k.includes(normQuery))) {
+      score += 200;
     }
-    // Keywords exact match
-    if (keywords.some((k) => k === query)) {
-      score += 140;
+
+    // Multi-token search (e.g. "st tropez" or "la mole" or "london farnborough")
+    if (queryTokens.length > 1) {
+      const combined = `${normCity} ${normName} ${normCountry} ${iata} ${icao} ${normKeywords.join(" ")}`;
+      const allTokensMatch = queryTokens.every((token) => combined.includes(token));
+      if (allTokensMatch) {
+        score += 320;
+      }
     }
-    // Keywords contains query
-    else if (keywords.some((k) => k.includes(query))) {
+
+    // Country match
+    if (normCountry.startsWith(normQuery)) {
+      score += 160;
+    } else if (normCountry.includes(normQuery)) {
       score += 100;
     }
-    // Country starts with query (e.g. "nigeria", "ghana", "south africa")
-    if (country.startsWith(query)) {
-      score += 120;
-    }
-    // Country contains query
-    else if (country.includes(query)) {
-      score += 70;
+
+    // Region match
+    if (region.includes(normQuery)) {
+      score += 80;
     }
 
     if (score > 0) {
-      // Boost popular airports slightly to break ties
       if (airport.popular) {
-        score += 10;
+        score += 15;
       }
       matches.push({ airport, score });
     }
@@ -2019,11 +2097,34 @@ export function searchAirports(rawQuery: string, limit = 15): Airport[] {
  * Format airport for input display value: "City Airport (IATA)" or "City (IATA)"
  */
 export function formatAirportDisplay(airport: Airport): string {
-  // If city is already in the name, e.g. "Farnborough Airport" -> "London Farnborough (FAB)"
+  // Specialized aerodromes with dual IATA/ICAO recognition
+  if (airport.icao === "LFTZ" || airport.city.includes("Saint-Tropez") || airport.name.includes("La Môle")) {
+    return "Saint-Tropez La Môle (LTT / LFTZ)";
+  }
+  if (airport.icao === "LFLJ" || airport.city.includes("Courchevel")) {
+    return "Courchevel Altiport (CVF / LFLJ)";
+  }
+  if (airport.icao === "LSZS" || airport.city.includes("St. Moritz") || airport.name.includes("Samedan")) {
+    return "St. Moritz Samedan (SMV / LSZS)";
+  }
+  if (airport.icao === "LSGS" || airport.city.includes("Sion")) {
+    return "Sion Alpine Gateway (SIR / LSGS)";
+  }
+  if (airport.icao === "KASE" || airport.iata === "ASE" || airport.city.includes("Aspen")) {
+    return "Aspen Pitkin County (ASE / KASE)";
+  }
+  if (airport.icao === "EGLC" || (airport.city === "London" && airport.name.includes("City"))) {
+    return "London City Jet Centre (LCY / EGLC)";
+  }
+  if (airport.iata === "SBH" || airport.name.includes("Gustaf")) {
+    return "St. Barts Gustaf III (SBH / TFFJ)";
+  }
+
+  // Major private hubs
   if (airport.city === "London" && airport.name.includes("Farnborough")) {
     return "London Farnborough (FAB)";
   }
-  if (airport.city === "Nice / Monaco" || airport.name.includes("Nice Côte d'Azur")) {
+  if (airport.city.includes("Nice") || airport.name.includes("Côte d'Azur")) {
     return "Nice Côte d'Azur (NCE)";
   }
   if (airport.city === "Paris" && airport.name.includes("Le Bourget")) {
@@ -2034,12 +2135,6 @@ export function formatAirportDisplay(airport: Airport): string {
   }
   if (airport.city.includes("Geneva")) {
     return "Geneva Cointrin (GVA)";
-  }
-  if (airport.city.includes("Courchevel")) {
-    return "Courchevel Altiport (CVF)";
-  }
-  if (airport.city.includes("St. Moritz")) {
-    return "St. Moritz Samedan (SMV)";
   }
   if (airport.city.includes("Los Angeles") && airport.name.includes("Van Nuys")) {
     return "Los Angeles Van Nuys (VNY)";
@@ -2056,9 +2151,6 @@ export function formatAirportDisplay(airport: Airport): string {
   }
   if (airport.city.includes("Mykonos")) {
     return "Mykonos (JMK)";
-  }
-  if (airport.city.includes("Aspen")) {
-    return "Aspen Pitkin County (ASE)";
   }
   if (airport.city.includes("Milan") && airport.name.includes("Linate")) {
     return "Milan Linate Prime (LIN)";
@@ -2315,65 +2407,240 @@ export const KNOWN_FBOS: Record<string, FBOInfo> = {
     phone: "+230 603 6200",
     email: "concierge@yulounge.com",
     handler: "Yu Lounge Luxury FBO Terminal",
-    address: "Sir Seewoosagur Ramgoolam International Airport, Plaine Magnien, Mauritius"
+    address: "Sir Seewoosagur Ramgoolam International Airport, Plaine Magnien, Mauritius",
+    verified: true
+  },
+  // Specialized & Category C Airfields
+  LTT: {
+    name: "Saint-Tropez La Môle Executive Terminal (AGST / Espace VIP)",
+    phone: "+33 4 94 54 76 40",
+    email: "ops@sainttropez.aeroport.fr",
+    handler: "Société d'Exploitation de l'Aéroport de Saint-Tropez (SEAST)",
+    frequency: "118.130 MHz",
+    address: "31 Route du Canadel, 83310 La Môle, France",
+    verified: true
+  },
+  LFTZ: {
+    name: "Saint-Tropez La Môle Executive Terminal (AGST / Espace VIP)",
+    phone: "+33 4 94 54 76 40",
+    email: "ops@sainttropez.aeroport.fr",
+    handler: "Société d'Exploitation de l'Aéroport de Saint-Tropez (SEAST)",
+    frequency: "118.130 MHz",
+    address: "31 Route du Canadel, 83310 La Môle, France",
+    verified: true
+  },
+  CVF: {
+    name: "Courchevel Altiport VIP Terminal Services",
+    phone: "+33 4 79 08 26 02",
+    email: "altiport@courchevel.com",
+    handler: "Courchevel Alpine Operations",
+    frequency: "120.080 MHz",
+    address: "Rue de l'Altiport, 73120 Courchevel, France",
+    verified: true
+  },
+  LFLJ: {
+    name: "Courchevel Altiport VIP Terminal Services",
+    phone: "+33 4 79 08 26 02",
+    email: "altiport@courchevel.com",
+    handler: "Courchevel Alpine Operations",
+    frequency: "120.080 MHz",
+    address: "Rue de l'Altiport, 73120 Courchevel, France",
+    verified: true
+  },
+  LSZS: {
+    name: "Engadin Airport AG / St. Moritz Samedan Executive FBO",
+    phone: "+41 81 851 08 51",
+    email: "fbo@engadin-airport.ch",
+    handler: "Engadin Airport Handling",
+    frequency: "135.330 MHz",
+    address: "Plazza Aviatica 2, 7503 Samedan, Switzerland",
+    verified: true
+  },
+  SIR: {
+    name: "Sion Airport Executive FBO / Air-Glaciers VIP",
+    phone: "+41 27 329 13 13",
+    email: "ops@aeroport-sion.ch",
+    handler: "Sion Executive Aviation Terminal",
+    frequency: "120.630 MHz",
+    address: "Route de l'Aéroport, 1950 Sion, Switzerland",
+    verified: true
+  },
+  LSGS: {
+    name: "Sion Airport Executive FBO / Air-Glaciers VIP",
+    phone: "+41 27 329 13 13",
+    email: "ops@aeroport-sion.ch",
+    handler: "Sion Executive Aviation Terminal",
+    frequency: "120.630 MHz",
+    address: "Route de l'Aéroport, 1950 Sion, Switzerland",
+    verified: true
+  },
+  ASE: {
+    name: "Atlantic Aviation Aspen Pitkin County",
+    phone: "+1 970 920 2016",
+    email: "ase@atlanticaviation.com",
+    handler: "Atlantic Aviation Aspen",
+    frequency: "130.000 MHz",
+    address: "69 Airport Rd, Aspen, CO 81611, United States",
+    verified: true
+  },
+  KASE: {
+    name: "Atlantic Aviation Aspen Pitkin County",
+    phone: "+1 970 920 2016",
+    email: "ase@atlanticaviation.com",
+    handler: "Atlantic Aviation Aspen",
+    frequency: "130.000 MHz",
+    address: "69 Airport Rd, Aspen, CO 81611, United States",
+    verified: true
+  },
+  LCY: {
+    name: "London City Private Jet Centre (Signature Aviation)",
+    phone: "+44 20 7646 0400",
+    email: "jetcentre@londoncityairport.com",
+    handler: "London City Executive Terminal",
+    frequency: "129.450 MHz",
+    address: "Hartmann Rd, Royal Docks, London E16 2PB, United Kingdom",
+    verified: true
+  },
+  EGLC: {
+    name: "London City Private Jet Centre (Signature Aviation)",
+    phone: "+44 20 7646 0400",
+    email: "jetcentre@londoncityairport.com",
+    handler: "London City Executive Terminal",
+    frequency: "129.450 MHz",
+    address: "Hartmann Rd, Royal Docks, London E16 2PB, United Kingdom",
+    verified: true
+  },
+  SBH: {
+    name: "St. Barth Executive FBO / Gustaf III VIP",
+    phone: "+590 590 27 61 90",
+    email: "ops@stbarthexecutive.com",
+    handler: "St. Jean Airport VIP Handling",
+    frequency: "118.450 MHz",
+    address: "Aéroport Gustave III, St. Jean, 97133 St. Barthélemy",
+    verified: true
   }
 };
 
 export function getAirportFBO(airportOrCode: Airport | string | null | undefined): FBOInfo {
   if (!airportOrCode) {
     return {
-      name: "Executive VIP Terminal Handling",
+      name: "Orbelo Executive VIP Terminal Handling",
       phone: "+1 800 538 3548",
-      email: "flightops@orbelo-vip.com",
-      handler: "Certified FBO Dispatch",
+      email: "flightops@orbelo.com",
+      handler: "Certified Orbelo Flight Concierge",
       frequency: "131.500 MHz",
-      address: "VIP Private Aviation Terminal"
+      address: "VIP Private Aviation Terminal",
+      verified: true
     };
   }
 
   let code = "";
+  let icaoCode = "";
   let cityName = "Executive";
   let fullName = "Executive Jet Center";
   let countryName = "International";
 
   if (typeof airportOrCode === "string") {
-    // Check if it contains IATA code in brackets like "London Farnborough (FAB)"
-    const match = airportOrCode.match(/\(([A-Z]{3})\)/i);
-    if (match) {
-      code = match[1].toUpperCase();
+    // Check if it contains dual codes or IATA like "(LTT / LFTZ)" or "(FAB)"
+    const dualMatch = airportOrCode.match(/\(([A-Z]{3,4})\s*\/\s*([A-Z]{3,4})\)/i);
+    if (dualMatch) {
+      code = dualMatch[1].toUpperCase();
+      icaoCode = dualMatch[2].toUpperCase();
     } else {
-      code = airportOrCode.trim().toUpperCase();
+      const match = airportOrCode.match(/\(([A-Z]{3,4})\)/i);
+      if (match) {
+        code = match[1].toUpperCase();
+      } else {
+        code = airportOrCode.trim().toUpperCase();
+      }
     }
 
     const found = airportsData.find(
       (a) =>
         a.iata.toUpperCase() === code ||
         a.icao.toUpperCase() === code ||
+        (icaoCode && a.icao.toUpperCase() === icaoCode) ||
         a.id.toLowerCase() === airportOrCode.toLowerCase()
     );
     if (found) {
       code = found.iata.toUpperCase();
+      icaoCode = found.icao.toUpperCase();
       cityName = found.city;
       fullName = found.name;
       countryName = found.country;
+      if (found.fbo) return found.fbo;
     }
   } else {
     code = airportOrCode.iata ? airportOrCode.iata.toUpperCase() : airportOrCode.icao.toUpperCase();
+    icaoCode = airportOrCode.icao ? airportOrCode.icao.toUpperCase() : "";
     cityName = airportOrCode.city;
     fullName = airportOrCode.name;
     countryName = airportOrCode.country;
+    if (airportOrCode.fbo) return airportOrCode.fbo;
   }
 
   if (KNOWN_FBOS[code]) {
     return KNOWN_FBOS[code];
   }
+  if (icaoCode && KNOWN_FBOS[icaoCode]) {
+    return KNOWN_FBOS[icaoCode];
+  }
 
   return {
     name: `${cityName} Executive FBO Terminal (${code})`,
     phone: "+1 800 538 3548",
-    email: `fbo.${code.toLowerCase()}@orbelo-vip.com`,
+    email: `fbo.${code.toLowerCase()}@orbelo.com`,
     handler: `${cityName} Private Ramp Ground Handling`,
     frequency: "131.500 MHz",
-    address: `${fullName}, Private Aviation Apron, ${countryName}`
+    address: `${fullName}, Private Aviation Apron, ${countryName}`,
+    verified: false
   };
+}
+
+/**
+ * Returns operational limitations and crew qualification requirements for an airport.
+ */
+export function getAirportOperationalRequirements(
+  airportOrCode: Airport | string | null | undefined
+): OperationalRequirement | null {
+  if (!airportOrCode) return null;
+
+  if (typeof airportOrCode === "object") {
+    return airportOrCode.operationalRequirements || null;
+  }
+
+  const str = airportOrCode.trim().toLowerCase();
+  const airport = airportsData.find(
+    (a) =>
+      a.iata.toLowerCase() === str ||
+      a.icao.toLowerCase() === str ||
+      str.includes(a.iata.toLowerCase()) ||
+      str.includes(a.icao.toLowerCase()) ||
+      a.id.toLowerCase() === str ||
+      str.includes(a.city.toLowerCase()) ||
+      str.includes(a.name.toLowerCase())
+  );
+
+  return airport?.operationalRequirements || null;
+}
+
+/**
+ * Checks whether an airport requires special operational considerations (e.g. LFTZ, alpine altiports).
+ */
+export function isAirportOperationallyRestricted(
+  airportOrCode: Airport | string | null | undefined
+): boolean {
+  const req = getAirportOperationalRequirements(airportOrCode);
+  return Boolean(req && req.isRestricted);
+}
+
+/**
+ * Returns all airports enriched with their designated FBO information.
+ * Used for the operational FBO directory where the team can cross-check and maintain contacts.
+ */
+export function getAllAirportsWithFBO(): (Airport & { fboDetails: FBOInfo })[] {
+  return airportsData.map((airport) => ({
+    ...airport,
+    fboDetails: airport.fbo || getAirportFBO(airport)
+  }));
 }

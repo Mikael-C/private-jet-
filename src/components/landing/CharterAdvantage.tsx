@@ -30,7 +30,7 @@ export default function CharterAdvantage() {
           {/* Left Column (60%) */}
           <div className="lg:col-span-7 space-y-6">
             <div className="section-label">
-              THE SKYVANTAGE DIFFERENCE
+              THE ORBELO DIFFERENCE
             </div>
 
             <h2 className="heading-lg font-display text-[#0F1420] leading-tight">

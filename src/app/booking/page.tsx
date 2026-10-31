@@ -15,8 +15,9 @@ import {
   Plus,
   Sparkles,
   ShieldCheck,
+  Trash2,
 } from "lucide-react";
-import { useBooking } from "@/lib/bookingContext";
+import { useBooking, FlightLeg } from "@/lib/bookingContext";
 import AirportAutocomplete from "@/components/ui/AirportAutocomplete";
 
 function SearchParamsHandler({
@@ -75,6 +76,58 @@ export default function BookingSearchPage() {
   const [passengers, setPassengers] = useState(booking.passengers || 2);
   const [flexibleTime, setFlexibleTime] = useState(booking.flexibleTime || false);
 
+  // Multi-city dynamic flight legs
+  const [legs, setLegs] = useState<FlightLeg[]>(
+    booking.legs && booking.legs.length >= 2
+      ? booking.legs
+      : [
+          {
+            id: "leg-1",
+            from: booking.from || "London Farnborough (FAB)",
+            to: "Nice Côte d'Azur (NCE)",
+            date: booking.departureDate || "2026-10-18",
+            time: booking.departureTime || "10:00",
+          },
+          {
+            id: "leg-2",
+            from: "Nice Côte d'Azur (NCE)",
+            to: booking.to || "Geneva (GVA)",
+            date: "2026-10-21",
+            time: "14:00",
+          },
+        ]
+  );
+
+  const handleAddLeg = () => {
+    if (legs.length >= 5) return;
+    const lastLeg = legs[legs.length - 1];
+    const newLeg: FlightLeg = {
+      id: `leg-${legs.length + 1}`,
+      from: lastLeg ? lastLeg.to : "",
+      to: "",
+      date: lastLeg ? lastLeg.date : "2026-10-22",
+      time: "12:00",
+    };
+    setLegs([...legs, newLeg]);
+  };
+
+  const handleRemoveLeg = (idxToRemove: number) => {
+    if (legs.length <= 2) return;
+    setLegs(legs.filter((_, idx) => idx !== idxToRemove));
+  };
+
+  const handleUpdateLeg = (idx: number, field: keyof FlightLeg, value: string) => {
+    setLegs((prev) => {
+      const copy = [...prev];
+      copy[idx] = { ...copy[idx], [field]: value };
+      // When destination changes, auto-populate the departure of the next leg if empty or matched previous
+      if (field === "to" && copy[idx + 1] && (!copy[idx + 1].from || copy[idx + 1].from === prev[idx].to)) {
+        copy[idx + 1] = { ...copy[idx + 1], from: value };
+      }
+      return copy;
+    });
+  };
+
   const handleUrlParams = React.useCallback(
     (params: {
       from?: string;
@@ -106,16 +159,51 @@ export default function BookingSearchPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    updateBooking({
-      tripType,
-      from,
-      to,
-      departureDate,
-      departureTime,
-      returnDate: tripType === "round-trip" ? returnDate : "",
-      passengers,
-      flexibleTime,
-    });
+    if (tripType === "multi-city") {
+      const firstLeg = legs[0];
+      const lastLeg = legs[legs.length - 1];
+      updateBooking({
+        tripType,
+        from: firstLeg?.from || from,
+        to: lastLeg?.to || to,
+        departureDate: firstLeg?.date || departureDate,
+        departureTime: firstLeg?.time || departureTime,
+        legs,
+        passengers,
+        flexibleTime,
+      });
+    } else {
+      updateBooking({
+        tripType,
+        from,
+        to,
+        departureDate,
+        departureTime,
+        returnDate: tripType === "round-trip" ? returnDate : "",
+        legs: [
+          {
+            id: "leg-1",
+            from,
+            to,
+            date: departureDate,
+            time: departureTime,
+          },
+          ...(tripType === "round-trip"
+            ? [
+                {
+                  id: "leg-2",
+                  from: to,
+                  to: from,
+                  date: returnDate,
+                  time: "16:00",
+                },
+              ]
+            : []),
+        ],
+        passengers,
+        flexibleTime,
+      });
+    }
     router.push("/booking/results");
   };
 
@@ -127,7 +215,7 @@ export default function BookingSearchPage() {
         <div className="absolute inset-0 z-0">
           <img
             src="https://images.unsplash.com/photo-1540962351504-03099e0a754b?w=1600&fit=crop&q=80"
-            alt="SKYVANTAGE Private Jet"
+            alt="Orbelo Private Jet"
             className="w-full h-full object-cover object-center opacity-30 mix-blend-luminosity scale-105"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-[#0F1420] via-[#0F1420]/85 to-transparent" />
@@ -196,102 +284,217 @@ export default function BookingSearchPage() {
             </Suspense>
 
             <form onSubmit={handleSubmit} className="space-y-5">
-              {/* Route: From & To */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {/* FROM */}
-                <div className="relative z-20">
-                  <label className="block text-xs font-semibold text-[#0F1420] uppercase tracking-wider mb-1.5">
-                    From
-                  </label>
-                  <AirportAutocomplete
-                    id="booking-from"
-                    value={from}
-                    onChange={(val) => setFrom(val)}
-                    placeholder="e.g. London Farnborough (FAB)"
-                    icon={<PlaneTakeoff className="w-4 h-4 text-[#C9A052]" />}
-                  />
-                  <span className="text-[11px] text-[#888888] mt-1 block">
-                    Departure airport or private terminal
-                  </span>
-                </div>
-
-                {/* TO */}
-                <div className="relative z-10">
-                  <label className="block text-xs font-semibold text-[#0F1420] uppercase tracking-wider mb-1.5">
-                    To
-                  </label>
-                  <AirportAutocomplete
-                    id="booking-to"
-                    value={to}
-                    onChange={(val) => setTo(val)}
-                    placeholder="e.g. Nice Côte d'Azur (NCE)"
-                    icon={<PlaneLanding className="w-4 h-4 text-[#C9A052]" />}
-                  />
-                  <span className="text-[11px] text-[#888888] mt-1 block">
-                    Destination city or runway
-                  </span>
-                </div>
-              </div>
-
-              {/* Schedule: Departure Date & Time */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {/* Departure Date */}
-                <div>
-                  <label className="block text-xs font-semibold text-[#0F1420] uppercase tracking-wider mb-1.5">
-                    Departure Date
-                  </label>
-                  <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#C9A052]">
-                      <Calendar className="w-4 h-4" />
-                    </div>
-                    <input
-                      type="date"
-                      required
-                      value={departureDate}
-                      onChange={(e) => setDepartureDate(e.target.value)}
-                      className="input-field pl-10"
-                    />
+              {/* Conditional Route Selection: Multi-City or Single/Round-Trip */}
+              {tripType === "multi-city" ? (
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between pb-2 border-b border-gray-100">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-[#C9A052]">
+                      Multi-City Flight Legs ({legs.length} / 5)
+                    </span>
+                    <span className="text-[11px] text-gray-500">
+                      Independent FBO handling & handling fee per leg
+                    </span>
                   </div>
-                </div>
 
-                {/* Departure Time */}
-                <div>
-                  <label className="block text-xs font-semibold text-[#0F1420] uppercase tracking-wider mb-1.5">
-                    Departure Time
-                  </label>
-                  <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#C9A052]">
-                      <Clock className="w-4 h-4" />
-                    </div>
-                    <input
-                      type="time"
-                      value={departureTime}
-                      onChange={(e) => setDepartureTime(e.target.value)}
-                      className="input-field pl-10"
-                    />
-                  </div>
-                </div>
-              </div>
+                  {legs.map((leg, idx) => (
+                    <div
+                      key={leg.id || idx}
+                      className="p-4 rounded-2xl bg-[#F5F2EC]/60 border border-[#E8E5DF] space-y-3 relative"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#0F1420] text-white text-[11px] font-bold">
+                          Flight Leg {idx + 1}
+                        </span>
+                        {legs.length > 2 && (
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveLeg(idx)}
+                            className="text-xs text-red-600 hover:text-red-800 font-medium flex items-center gap-1 transition-colors"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                            <span>Remove leg</span>
+                          </button>
+                        )}
+                      </div>
 
-              {/* Return Date if Round Trip */}
-              {tripType === "round-trip" && (
-                <div>
-                  <label className="block text-xs font-semibold text-[#0F1420] uppercase tracking-wider mb-1.5">
-                    Return Date
-                  </label>
-                  <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#C9A052]">
-                      <Calendar className="w-4 h-4" />
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div className="relative z-20">
+                          <label className="block text-[11px] font-semibold text-[#0F1420] uppercase tracking-wider mb-1">
+                            Departure Airport
+                          </label>
+                          <AirportAutocomplete
+                            id={`leg-${idx}-from`}
+                            value={leg.from}
+                            onChange={(val) => handleUpdateLeg(idx, "from", val)}
+                            placeholder="e.g. London Farnborough (FAB)"
+                            icon={<PlaneTakeoff className="w-3.5 h-3.5 text-[#C9A052]" />}
+                          />
+                        </div>
+
+                        <div className="relative z-10">
+                          <label className="block text-[11px] font-semibold text-[#0F1420] uppercase tracking-wider mb-1">
+                            Arrival Airport
+                          </label>
+                          <AirportAutocomplete
+                            id={`leg-${idx}-to`}
+                            value={leg.to}
+                            onChange={(val) => handleUpdateLeg(idx, "to", val)}
+                            placeholder="e.g. Nice Côte d'Azur (NCE)"
+                            icon={<PlaneLanding className="w-3.5 h-3.5 text-[#C9A052]" />}
+                          />
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-[11px] font-semibold text-[#0F1420] uppercase tracking-wider mb-1">
+                            Date
+                          </label>
+                          <div className="relative">
+                            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#C9A052]">
+                              <Calendar className="w-3.5 h-3.5" />
+                            </div>
+                            <input
+                              type="date"
+                              required
+                              value={leg.date}
+                              onChange={(e) => handleUpdateLeg(idx, "date", e.target.value)}
+                              className="input-field pl-9 py-2 text-xs"
+                            />
+                          </div>
+                        </div>
+
+                        <div>
+                          <label className="block text-[11px] font-semibold text-[#0F1420] uppercase tracking-wider mb-1">
+                            Departure Time
+                          </label>
+                          <div className="relative">
+                            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#C9A052]">
+                              <Clock className="w-3.5 h-3.5" />
+                            </div>
+                            <input
+                              type="time"
+                              value={leg.time}
+                              onChange={(e) => handleUpdateLeg(idx, "time", e.target.value)}
+                              className="input-field pl-9 py-2 text-xs"
+                            />
+                          </div>
+                        </div>
+                      </div>
                     </div>
-                    <input
-                      type="date"
-                      required
-                      value={returnDate}
-                      onChange={(e) => setReturnDate(e.target.value)}
-                      className="input-field pl-10"
-                    />
-                  </div>
+                  ))}
+
+                  {legs.length < 5 && (
+                    <button
+                      type="button"
+                      onClick={handleAddLeg}
+                      className="w-full py-3 rounded-xl border-2 border-dashed border-[#C9A052]/50 hover:border-[#C9A052] bg-[#F5F2EC]/40 hover:bg-[#F5F2EC] text-[#0F1420] text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-sm"
+                    >
+                      <Plus className="w-4 h-4 text-[#C9A052]" />
+                      <span>+ Add Flight Leg (Leg {legs.length + 1})</span>
+                    </button>
+                  )}
                 </div>
+              ) : (
+                <>
+                  {/* Route: From & To */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {/* FROM */}
+                    <div className="relative z-20">
+                      <label className="block text-xs font-semibold text-[#0F1420] uppercase tracking-wider mb-1.5">
+                        From
+                      </label>
+                      <AirportAutocomplete
+                        id="booking-from"
+                        value={from}
+                        onChange={(val) => setFrom(val)}
+                        placeholder="e.g. London Farnborough (FAB)"
+                        icon={<PlaneTakeoff className="w-4 h-4 text-[#C9A052]" />}
+                      />
+                      <span className="text-[11px] text-[#888888] mt-1 block">
+                        Departure airport or private terminal
+                      </span>
+                    </div>
+
+                    {/* TO */}
+                    <div className="relative z-10">
+                      <label className="block text-xs font-semibold text-[#0F1420] uppercase tracking-wider mb-1.5">
+                        To
+                      </label>
+                      <AirportAutocomplete
+                        id="booking-to"
+                        value={to}
+                        onChange={(val) => setTo(val)}
+                        placeholder="e.g. Nice Côte d'Azur (NCE)"
+                        icon={<PlaneLanding className="w-4 h-4 text-[#C9A052]" />}
+                      />
+                      <span className="text-[11px] text-[#888888] mt-1 block">
+                        Destination city or runway
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Schedule: Departure Date & Time */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {/* Departure Date */}
+                    <div>
+                      <label className="block text-xs font-semibold text-[#0F1420] uppercase tracking-wider mb-1.5">
+                        Departure Date
+                      </label>
+                      <div className="relative">
+                        <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#C9A052]">
+                          <Calendar className="w-4 h-4" />
+                        </div>
+                        <input
+                          type="date"
+                          required
+                          value={departureDate}
+                          onChange={(e) => setDepartureDate(e.target.value)}
+                          className="input-field pl-10"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Departure Time */}
+                    <div>
+                      <label className="block text-xs font-semibold text-[#0F1420] uppercase tracking-wider mb-1.5">
+                        Departure Time
+                      </label>
+                      <div className="relative">
+                        <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#C9A052]">
+                          <Clock className="w-4 h-4" />
+                        </div>
+                        <input
+                          type="time"
+                          value={departureTime}
+                          onChange={(e) => setDepartureTime(e.target.value)}
+                          className="input-field pl-10"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Return Date if Round Trip */}
+                  {tripType === "round-trip" && (
+                    <div>
+                      <label className="block text-xs font-semibold text-[#0F1420] uppercase tracking-wider mb-1.5">
+                        Return Date
+                      </label>
+                      <div className="relative">
+                        <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#C9A052]">
+                          <Calendar className="w-4 h-4" />
+                        </div>
+                        <input
+                          type="date"
+                          required
+                          value={returnDate}
+                          onChange={(e) => setReturnDate(e.target.value)}
+                          className="input-field pl-10"
+                        />
+                      </div>
+                    </div>
+                  )}
+                </>
               )}
 
               {/* Passengers Selector */}

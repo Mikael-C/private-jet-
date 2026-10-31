@@ -16,6 +16,9 @@ import {
   Sparkles,
   ShieldCheck,
   Check,
+  Luggage,
+  Scale,
+  AlertTriangle,
 } from "lucide-react";
 import { useBooking, PassengerInfo } from "@/lib/bookingContext";
 import JourneySidebar from "@/components/booking/JourneySidebar";
@@ -63,6 +66,15 @@ export default function PassengerInformationPage() {
   );
   const [passportNumber, setPassportNumber] = useState("");
 
+  // Luggage & Runway Performance Declaration
+  const [luggageWeightPerPax, setLuggageWeightPerPax] = useState<number>(
+    booking.luggageWeightPerPassenger || 23
+  );
+  const [luggageUnit, setLuggageUnit] = useState<"kg" | "lbs">(
+    booking.luggageWeightUnit || "kg"
+  );
+  const [hasBulkyItems, setHasBulkyItems] = useState<boolean>(false);
+
   // Special Requests
   const [specialRequests, setSpecialRequests] = useState(
     booking.specialRequests || ""
@@ -75,6 +87,12 @@ export default function PassengerInformationPage() {
 
   // Passenger Count from booking
   const totalPassengers = Math.max(1, booking.passengers || 2);
+
+  // Calculate total luggage in kg
+  const totalLuggageKg =
+    luggageUnit === "kg"
+      ? luggageWeightPerPax * totalPassengers
+      : Math.round(luggageWeightPerPax * totalPassengers * 0.453592);
 
   const handleContinue = (e: React.FormEvent) => {
     e.preventDefault();
@@ -96,7 +114,12 @@ export default function PassengerInformationPage() {
         phone,
       },
       passengerList: [leadPassenger],
-      specialRequests,
+      luggageWeightPerPassenger: luggageWeightPerPax,
+      luggageWeightUnit: luggageUnit,
+      luggageTotalWeightKg: totalLuggageKg,
+      specialRequests: hasBulkyItems
+        ? `[Bulky Baggage: Skis/Golf/Cargo declared] ${specialRequests}`.trim()
+        : specialRequests,
       passengerConsentGiven: consentGiven,
     });
 
@@ -288,7 +311,119 @@ export default function PassengerInformationPage() {
               </div>
             </div>
 
-            {/* CARD 2: Special In-Flight Requests */}
+            {/* CARD 2: Luggage Declaration & Runway Weight Performance */}
+            <div className="bg-white rounded-3xl border border-[#E8E5DF] p-6 sm:p-8 shadow-sm space-y-6">
+              <div className="pb-4 border-b border-[#E8E5DF] flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-[#F5F2EC] flex items-center justify-center text-[#C9A052]">
+                    <Luggage className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h3 className="font-display text-xl font-bold text-[#0F1420]">
+                      Luggage Weight Declaration
+                    </h3>
+                    <p className="text-xs text-[#555555]">
+                      Mandatory for aircraft takeoff &amp; landing weight calculations.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 bg-[#F5F2EC] p-1 rounded-lg">
+                  <button
+                    type="button"
+                    onClick={() => setLuggageUnit("kg")}
+                    className={`px-2.5 py-1 rounded text-xs font-bold transition-all ${
+                      luggageUnit === "kg"
+                        ? "bg-[#0F1420] text-white"
+                        : "text-gray-600 hover:text-[#0F1420]"
+                    }`}
+                  >
+                    KG
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setLuggageUnit("lbs")}
+                    className={`px-2.5 py-1 rounded text-xs font-bold transition-all ${
+                      luggageUnit === "lbs"
+                        ? "bg-[#0F1420] text-white"
+                        : "text-gray-600 hover:text-[#0F1420]"
+                    }`}
+                  >
+                    LBS
+                  </button>
+                </div>
+              </div>
+
+              {/* Weight Selector */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+                <div>
+                  <label className="block text-xs font-semibold text-[#0F1420] uppercase tracking-wider mb-1.5">
+                    Estimated Baggage Per Traveler ({luggageUnit.toUpperCase()})
+                  </label>
+                  <div className="relative">
+                    <input
+                      type="number"
+                      min={5}
+                      max={75}
+                      value={luggageWeightPerPax}
+                      onChange={(e) => setLuggageWeightPerPax(Math.max(5, parseInt(e.target.value) || 0))}
+                      className="input-field text-sm font-semibold"
+                    />
+                    <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-gray-400">
+                      {luggageUnit.toUpperCase()} / traveler
+                    </span>
+                  </div>
+                  <span className="text-[11px] text-[#888888] mt-1 block">
+                    Standard executive allowance is 23 kg (50 lbs) per guest.
+                  </span>
+                </div>
+
+                <div className="p-4 rounded-xl bg-[#F5F2EC]/70 border border-[#E8E5DF] text-center sm:text-left">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-gray-500 block">
+                    Total Estimated Payload Weight
+                  </span>
+                  <div className="text-xl font-bold font-display text-[#0F1420] mt-0.5">
+                    {totalLuggageKg} kg{" "}
+                    <span className="text-xs font-normal text-gray-500">
+                      ({Math.round(totalLuggageKg * 2.20462)} lbs) across {totalPassengers} traveler{totalPassengers > 1 ? "s" : ""}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Outsized Luggage / Sports Gear */}
+              <label className="flex items-start gap-3 p-3.5 rounded-xl border border-gray-200 bg-white hover:border-[#C9A052]/40 transition-colors cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={hasBulkyItems}
+                  onChange={(e) => setHasBulkyItems(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 rounded border-gray-300 text-[#C9A052] focus:ring-[#C9A052] accent-[#C9A052]"
+                />
+                <div className="text-xs">
+                  <span className="font-bold text-[#0F1420] block">
+                    Traveling with outsized baggage (Skis, Golf Bags, Musical Instruments, or Fine Art)
+                  </span>
+                  <span className="text-gray-500 block mt-0.5">
+                    Our flight team ensures the selected aircraft hold has the length and cargo net clearance required.
+                  </span>
+                </div>
+              </label>
+
+              {/* Runway Performance Operational Notice */}
+              <div className="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/80 flex items-start gap-3 text-xs text-amber-900">
+                <AlertTriangle className="w-4 h-4 text-amber-700 flex-shrink-0 mt-0.5" />
+                <div className="space-y-1">
+                  <strong className="block text-amber-950 font-bold">
+                    Operational Runway Performance &amp; Weight Limitation
+                  </strong>
+                  <p className="leading-relaxed text-amber-800 text-[11px] font-body">
+                    Restricted runways and high-density altitude airfields (e.g. Saint-Tropez La Môle LFTZ, Courchevel LFLJ, Samedan SMV, Aspen ASE, and London City LCY) require certified Maximum Takeoff &amp; Landing Weight adherence. Accurate luggage declaration prevents operational delays or payload restrictions.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* CARD 3: Special In-Flight Requests */}
             <div className="bg-white rounded-3xl border border-[#E8E5DF] p-6 sm:p-8 shadow-sm space-y-4">
               <div>
                 <h3 className="font-display text-xl font-bold text-[#0F1420]">

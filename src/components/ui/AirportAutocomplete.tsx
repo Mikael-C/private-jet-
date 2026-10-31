@@ -1,8 +1,13 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
-import { Plane, MapPin, X, Check, Building2, Mountain, Compass } from "lucide-react";
-import { Airport, searchAirports, formatAirportDisplay } from "@/data/airports";
+import { Plane, MapPin, X, Check, Building2, Mountain, Compass, AlertTriangle } from "lucide-react";
+import {
+  Airport,
+  searchAirports,
+  formatAirportDisplay,
+  getAirportOperationalRequirements,
+} from "@/data/airports";
 
 interface AirportAutocompleteProps {
   value: string;
@@ -246,7 +251,7 @@ export default function AirportAutocomplete({
                             — {airport.name}
                           </span>
                         </div>
-                        <div className="flex items-center gap-2 mt-0.5">
+                        <div className="flex items-center gap-2 mt-0.5 flex-wrap">
                           <span className="text-xs text-gray-400">
                             {airport.country}
                           </span>
@@ -256,6 +261,12 @@ export default function AirportAutocomplete({
                           >
                             {badge.label}
                           </span>
+                          {airport.operationalRequirements?.isRestricted && (
+                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-300/80">
+                              <AlertTriangle className="w-2.5 h-2.5 text-amber-600" />
+                              Special Crew Qualification
+                            </span>
+                          )}
                         </div>
                       </div>
                     </div>
@@ -278,17 +289,48 @@ export default function AirportAutocomplete({
                 );
               })
             ) : (
-              <li className="px-5 py-8 text-center text-sm text-gray-500">
-                <p className="font-semibold text-gray-800 mb-1">
-                  No airports or airstrips found
-                </p>
-                <p className="text-xs text-gray-500 max-w-xs mx-auto">
-                  Try searching by 3-letter IATA code (e.g.{" "}
-                  <span className="font-mono text-[#0F1420] font-medium">
-                    FAB, NCE, TEB, DXB
-                  </span>
-                  ), city name, or ICAO code.
-                </p>
+              <li className="p-4 text-center">
+                <div className="py-3 px-4 rounded-xl bg-gray-50 border border-gray-100 mb-3 text-xs text-gray-600">
+                  <p className="font-semibold text-gray-800 mb-1">
+                    No direct catalog match for &ldquo;{searchTerm}&rdquo;
+                  </p>
+                  <p className="text-[11px] text-gray-500">
+                    Search by ICAO (e.g. LFTZ), IATA, or city name.
+                  </p>
+                </div>
+
+                {searchTerm.trim().length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const queryUpper = searchTerm.trim().toUpperCase();
+                      const custom: Airport = {
+                        id: `custom-${Date.now()}`,
+                        name: `${searchTerm.trim()} Executive Handling`,
+                        city: searchTerm.trim(),
+                        country: "Custom Destination",
+                        iata: queryUpper.slice(0, 3),
+                        icao: queryUpper.slice(0, 4),
+                        type: "fbo",
+                        typeLabel: "Bespoke Airfield Request",
+                        region: "europe",
+                        fbo: {
+                          name: `${searchTerm.trim()} Executive Jet Handling`,
+                          phone: "+1 800 538 3548",
+                          email: "charter@orbelo.com",
+                          handler: "Orbelo Direct Ramp Clearance",
+                          frequency: "131.500 MHz",
+                          address: `${searchTerm.trim()} Private Terminal`,
+                          verified: false,
+                        },
+                      };
+                      handleSelect(custom);
+                    }}
+                    className="w-full py-2.5 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-[#0F1420] border border-amber-300 text-xs font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                  >
+                    <span>Request custom charter to &ldquo;{searchTerm}&rdquo;</span>
+                  </button>
+                )}
               </li>
             )}
           </ul>
@@ -305,6 +347,25 @@ export default function AirportAutocomplete({
           </div>
         </div>
       )}
+
+      {/* Selected Operationally Restricted Airport Warning Callout */}
+      {(() => {
+        const req = getAirportOperationalRequirements(searchTerm || value);
+        if (req && req.isRestricted && !isOpen) {
+          return (
+            <div className="mt-2 p-2.5 rounded-xl bg-amber-50 border border-amber-200/90 flex items-start gap-2.5 text-[11px] text-amber-950 leading-relaxed animate-in fade-in">
+              <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+              <div>
+                <span className="font-bold text-amber-900 block mb-0.5">
+                  Special Aerodrome Notice ({req.category})
+                </span>
+                <span className="text-amber-800">{req.notice}</span>
+              </div>
+            </div>
+          );
+        }
+        return null;
+      })()}
     </div>
   );
 }

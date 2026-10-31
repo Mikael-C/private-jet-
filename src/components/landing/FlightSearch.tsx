@@ -87,6 +87,20 @@ export default function FlightSearch() {
 
         {/* Search Form Card */}
         <div className="bg-[#F5F2EC]/60 rounded-2xl p-6 md:p-8 border border-[#E0DAD0] shadow-sm">
+          {tripType === "multi-city" && (
+            <div className="mb-5 p-3.5 bg-white rounded-xl border border-[#C9A052]/50 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#0F1420]">
+              <span className="font-medium">
+                ✦ <strong>Multi-City Itinerary Mode</strong>: Configure up to 5 flight legs with independent FBO handling and schedules.
+              </span>
+              <button
+                type="button"
+                onClick={() => router.push("/booking?tripType=multi-city")}
+                className="font-bold text-[#C9A052] hover:text-[#0F1420] transition-colors shrink-0"
+              >
+                Open Multi-Leg Builder →
+              </button>
+            </div>
+          )}
           <form onSubmit={handleSearch}>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 lg:gap-3 items-end">
               {/* FROM */}

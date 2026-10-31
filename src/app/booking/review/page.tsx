@@ -106,45 +106,93 @@ export default function TripReviewPage() {
 
               {/* Itinerary details */}
               <div className="py-6 space-y-6">
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 text-sm font-body">
-                  <div>
-                    <span className="text-xs text-[#888888] uppercase tracking-wider block mb-1">
-                      Departure
-                    </span>
-                    <span className="font-display text-xl font-bold text-[#0F1420] block">
-                      {depTime}
-                    </span>
-                    <span className="font-semibold text-sm text-[#0F1420] block mt-0.5">
-                      {fromCity}
-                    </span>
-                    <span className="text-xs text-[#888888]">{depDate}</span>
+                {booking.tripType === "multi-city" && booking.legs && booking.legs.length >= 2 ? (
+                  <div className="space-y-4">
+                    {booking.legs.map((leg, idx) => {
+                      const legDepFBO = getAirportFBO(leg.from);
+                      const legArrFBO = getAirportFBO(leg.to);
+                      return (
+                        <div
+                          key={leg.id || idx}
+                          className="p-4 rounded-2xl bg-[#F5F2EC]/70 border border-[#E8E5DF] space-y-2.5"
+                        >
+                          <div className="flex items-center justify-between">
+                            <span className="px-2.5 py-0.5 rounded-full bg-[#0F1420] text-white text-[11px] font-bold">
+                              Flight Leg {idx + 1}
+                            </span>
+                            <span className="text-xs text-[#0F1420] font-semibold">
+                              {leg.date} · {leg.time}
+                            </span>
+                          </div>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-body pt-1">
+                            <div>
+                              <span className="text-gray-400 block mb-0.5 uppercase tracking-wider text-[10px]">
+                                Departure
+                              </span>
+                              <span className="font-bold text-[#0F1420] text-sm block">
+                                {leg.from}
+                              </span>
+                              <span className="text-gray-500 text-[11px]">
+                                FBO: {legDepFBO.name}
+                              </span>
+                            </div>
+                            <div>
+                              <span className="text-gray-400 block mb-0.5 uppercase tracking-wider text-[10px]">
+                                Destination
+                              </span>
+                              <span className="font-bold text-[#0F1420] text-sm block">
+                                {leg.to}
+                              </span>
+                              <span className="text-gray-500 text-[11px]">
+                                FBO: {legArrFBO.name}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
-
-                  <div className="flex flex-col items-center justify-center space-y-1 py-2 sm:py-0">
-                    <span className="text-xs text-[#888888]">{duration} nonstop</span>
-                    <div className="w-full flex items-center gap-2">
-                      <div className="h-0.5 bg-[#C9A052] flex-1" />
-                      <Plane className="w-4 h-4 text-[#C9A052]" />
-                      <div className="h-0.5 bg-[#C9A052] flex-1" />
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 text-sm font-body">
+                    <div>
+                      <span className="text-xs text-[#888888] uppercase tracking-wider block mb-1">
+                        Departure
+                      </span>
+                      <span className="font-display text-xl font-bold text-[#0F1420] block">
+                        {depTime}
+                      </span>
+                      <span className="font-semibold text-sm text-[#0F1420] block mt-0.5">
+                        {fromCity}
+                      </span>
+                      <span className="text-xs text-[#888888]">{depDate}</span>
                     </div>
-                    <span className="text-[11px] font-semibold text-[#C9A052] bg-[#F5F2EC] px-2.5 py-0.5 rounded-full">
-                      {tripTypeLabel}
-                    </span>
-                  </div>
 
-                  <div className="sm:text-right">
-                    <span className="text-xs text-[#888888] uppercase tracking-wider block mb-1">
-                      Arrival
-                    </span>
-                    <span className="font-display text-xl font-bold text-[#0F1420] block">
-                      {arrTime}
-                    </span>
-                    <span className="font-semibold text-sm text-[#0F1420] block mt-0.5">
-                      {toCity}
-                    </span>
-                    <span className="text-xs text-[#888888]">{depDate}</span>
+                    <div className="flex flex-col items-center justify-center space-y-1 py-2 sm:py-0">
+                      <span className="text-xs text-[#888888]">{duration} nonstop</span>
+                      <div className="w-full flex items-center gap-2">
+                        <div className="h-0.5 bg-[#C9A052] flex-1" />
+                        <Plane className="w-4 h-4 text-[#C9A052]" />
+                        <div className="h-0.5 bg-[#C9A052] flex-1" />
+                      </div>
+                      <span className="text-[11px] font-semibold text-[#C9A052] bg-[#F5F2EC] px-2.5 py-0.5 rounded-full">
+                        {tripTypeLabel}
+                      </span>
+                    </div>
+
+                    <div className="sm:text-right">
+                      <span className="text-xs text-[#888888] uppercase tracking-wider block mb-1">
+                        Arrival
+                      </span>
+                      <span className="font-display text-xl font-bold text-[#0F1420] block">
+                        {arrTime}
+                      </span>
+                      <span className="font-semibold text-sm text-[#0F1420] block mt-0.5">
+                        {toCity}
+                      </span>
+                      <span className="text-xs text-[#888888]">{depDate}</span>
+                    </div>
                   </div>
-                </div>
+                )}
 
                 <div className="pt-4 border-t border-gray-100 flex flex-wrap gap-4 text-xs text-[#555555]">
                   <div className="flex items-center gap-2">
@@ -153,7 +201,7 @@ export default function TripReviewPage() {
                   </div>
                   <div className="flex items-center gap-2">
                     <Users className="w-4 h-4 text-[#C9A052]" />
-                    <span>Travelers: {booking.passengers} Adults</span>
+                    <span>Travelers: {booking.passengers} Guests</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <Clock className="w-4 h-4 text-[#C9A052]" />
@@ -249,6 +297,22 @@ export default function TripReviewPage() {
               </div>
             </div>
 
+            {/* Special Operational Limitations & Performance Notice */}
+            <div className="p-5 rounded-2xl bg-[#0F1420] text-white border border-[#C9A052]/40 shadow-sm space-y-3">
+              <div className="flex items-center gap-2 text-[#C9A052]">
+                <AlertCircle className="w-5 h-5 shrink-0" />
+                <h4 className="font-bold text-sm tracking-wide">
+                  Special Operational Aerodrome Limitations &amp; Captain Qualification Notice
+                </h4>
+              </div>
+              <p className="text-xs text-gray-300 leading-relaxed font-body">
+                Certain specialized aerodromes (e.g. <strong>Saint-Tropez La Môle LFTZ</strong>, <strong>Courchevel LFLJ</strong>, <strong>Samedan St. Moritz LSZS</strong>, <strong>Sion LSGS</strong>, and <strong>Aspen KASE</strong>) are subject to stringent operational limitations, short runway thresholds, daylight-only operations, and strict civil aviation authority pilot training and aerodrome-specific qualifications (such as French DGAC / EASA Category C captain qualification).
+              </p>
+              <p className="text-[11px] text-gray-400 leading-relaxed font-body">
+                As an air charter broker, Orbelo coordinates flights exclusively with licensed air carriers holding certified AOCs. Operator selection, captain qualification recency, and performance takeoff/landing clearances remain subject to certified operator flight operations control and destination meteorological conditions.
+              </p>
+            </div>
+
             {/* CARD 3: Before you continue & Cancellation Terms */}
             <div className="bg-[#F5F2EC]/60 rounded-3xl border border-[#E8E5DF] p-6 sm:p-8 space-y-5">
               <div className="flex items-center gap-2 pb-3 border-b border-[#E8E5DF]">
@@ -309,13 +373,15 @@ export default function TripReviewPage() {
 
             {/* Bottom Actions Row */}
             <div className="pt-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-              <Link
-                href={`/booking/aircraft/${selectedAircraft.id}`}
-                className="btn-outline-dark text-xs px-6 py-3 w-full sm:w-auto flex items-center justify-center gap-2"
-              >
-                <ArrowLeft className="w-4 h-4" />
-                <span>Back to category details</span>
-              </Link>
+              <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+                <Link
+                  href={`/booking/aircraft/${selectedAircraft.id}`}
+                  className="btn-outline-dark text-xs px-5 py-3 flex items-center justify-center gap-2"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                  <span>Category details</span>
+                </Link>
+              </div>
 
               <button
                 type="button"

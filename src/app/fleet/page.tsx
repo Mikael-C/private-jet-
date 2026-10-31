@@ -2,11 +2,13 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Users, Compass, ArrowUpRight, ShieldCheck, Gauge, Plane } from "lucide-react";
+import { Users, Compass, ArrowUpRight, ShieldCheck, Gauge, Plane, Maximize2 } from "lucide-react";
 import { jetCategoriesData, fleetCategories, Aircraft } from "@/data/fleet";
+import AircraftModal from "@/components/ui/AircraftModal";
 
 export default function FleetCategoriesPage() {
   const [activeCategory, setActiveCategory] = useState<string>("all");
+  const [modalAircraft, setModalAircraft] = useState<Aircraft | null>(null);
 
   const displayedCategories =
     activeCategory === "all"
@@ -63,7 +65,11 @@ export default function FleetCategoriesPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {displayedCategories.map((aircraft: Aircraft) => (
-              <FleetCategoryCard key={aircraft.id} aircraft={aircraft} />
+              <FleetCategoryCard
+                key={aircraft.id}
+                aircraft={aircraft}
+                onOpenModal={() => setModalAircraft(aircraft)}
+              />
             ))}
           </div>
 
@@ -85,18 +91,35 @@ export default function FleetCategoriesPage() {
           )}
         </div>
       </section>
+
+      {/* Interactive Aircraft Category Specifications & Multi-Angle Modal */}
+      <AircraftModal
+        aircraft={modalAircraft}
+        isOpen={!!modalAircraft}
+        onClose={() => setModalAircraft(null)}
+      />
     </div>
   );
 }
 
-function FleetCategoryCard({ aircraft }: { aircraft: Aircraft }) {
+function FleetCategoryCard({
+  aircraft,
+  onOpenModal,
+}: {
+  aircraft: Aircraft;
+  onOpenModal: () => void;
+}) {
   const [view, setView] = useState<"exterior" | "interior">("exterior");
   const activeImage = view === "exterior" ? aircraft.imageExterior : aircraft.imageInterior;
 
   return (
     <div className="card flex flex-col group transition-all duration-300 hover:border-[#C9A052]/40 bg-white">
       {/* Aircraft Image with Interactive Exterior/Interior Switcher */}
-      <div className="relative aspect-video w-full overflow-hidden rounded-t-2xl bg-gray-900">
+      <div
+        className="relative aspect-video w-full overflow-hidden rounded-t-2xl bg-gray-900 cursor-pointer"
+        onClick={() => onOpenModal()}
+        title="Click to view all photos, layout & lavatory specs"
+      >
         <img
           src={activeImage}
           alt={`${aircraft.name} ${view === "exterior" ? "exterior view" : "cabin interior view"}`}
@@ -148,9 +171,10 @@ function FleetCategoryCard({ aircraft }: { aircraft: Aircraft }) {
           </button>
         </div>
 
-        {/* Bottom View Subtitle */}
-        <div className="absolute bottom-3 left-4 bg-[#0F1420]/75 backdrop-blur-sm px-2.5 py-0.5 rounded text-[10px] text-white/90 font-medium">
-          {view === "exterior" ? "Exterior ramp view" : "Executive cabin interior"}
+        {/* Bottom View Subtitle & View Angles Hint */}
+        <div className="absolute bottom-3 left-4 bg-[#0F1420]/75 backdrop-blur-sm px-2.5 py-0.5 rounded text-[10px] text-white/90 font-medium flex items-center gap-1.5">
+          <Maximize2 className="w-3 h-3 text-[#C9A052]" />
+          <span>{view === "exterior" ? "Exterior ramp view" : "Executive cabin interior"} • Click for all angles</span>
         </div>
       </div>
 
@@ -161,7 +185,10 @@ function FleetCategoryCard({ aircraft }: { aircraft: Aircraft }) {
           <span className="text-xs font-semibold uppercase tracking-wider text-[#C9A052] block mb-1">
             Jet Size Class
           </span>
-          <h3 className="font-display text-2xl font-bold text-[#0F1420] group-hover:text-[#C9A052] transition-colors">
+          <h3
+            onClick={onOpenModal}
+            className="font-display text-2xl font-bold text-[#0F1420] group-hover:text-[#C9A052] transition-colors cursor-pointer"
+          >
             {aircraft.name}
           </h3>
         </div>
@@ -212,18 +239,20 @@ function FleetCategoryCard({ aircraft }: { aircraft: Aircraft }) {
 
         {/* CTA Buttons */}
         <div className="space-y-2 mb-6">
+          <button
+            type="button"
+            onClick={onOpenModal}
+            className="btn-outline-dark justify-center w-full text-xs py-2.5 flex items-center gap-1.5 font-semibold text-[#0F1420] hover:border-[#C9A052]"
+          >
+            <Maximize2 className="w-3.5 h-3.5 text-[#C9A052]" />
+            <span>Explore Photos, Lavatory & Specs</span>
+          </button>
           <Link
             href={`/booking/aircraft/${aircraft.id}`}
             className="btn-gold justify-center w-full text-xs font-bold py-2.5 flex items-center gap-1.5"
           >
             <span>Book this category</span>
             <ArrowUpRight className="w-4 h-4" />
-          </Link>
-          <Link
-            href={`/fleet/${aircraft.id}`}
-            className="btn-outline-dark justify-center w-full text-xs py-2 flex items-center gap-1.5"
-          >
-            <span>Category details</span>
           </Link>
         </div>
 

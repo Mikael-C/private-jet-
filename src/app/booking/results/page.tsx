@@ -15,9 +15,11 @@ import {
   Plane,
   ChevronDown,
   Luggage,
+  Maximize2,
 } from "lucide-react";
 import { useBooking } from "@/lib/bookingContext";
 import { jetCategoriesData, Aircraft } from "@/data/fleet";
+import AircraftModal from "@/components/ui/AircraftModal";
 
 const categoryPrices: Record<string, number> = {
   turboprop: 8500,
@@ -39,6 +41,7 @@ export default function BookingResultsPage() {
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [maxBudget, setMaxBudget] = useState<number>(100000);
   const [cabinPreferences, setCabinPreferences] = useState<string[]>([]);
+  const [modalAircraft, setModalAircraft] = useState<Aircraft | null>(null);
   const [sortBy, setSortBy] = useState<
     "recommended" | "price-asc" | "price-desc" | "range"
   >("recommended");
@@ -414,11 +417,15 @@ export default function BookingResultsPage() {
                         const view = categoryViewMap[cat.id] || "exterior";
                         const imgSource = view === "exterior" ? cat.imageExterior : cat.imageInterior;
                         return (
-                          <div className="md:w-[300px] xl:w-[320px] h-60 md:h-auto relative bg-gray-900 flex-shrink-0 group">
+                          <div
+                            onClick={() => setModalAircraft(cat)}
+                            className="md:w-[300px] xl:w-[320px] h-60 md:h-auto relative bg-gray-900 flex-shrink-0 group cursor-pointer"
+                            title="Click to view all photos, layout & lavatory specs"
+                          >
                             <img
                               src={imgSource}
                               alt={`${cat.name} ${view} view`}
-                              className="w-full h-full object-cover transition-all duration-500"
+                              className="w-full h-full object-cover transition-all duration-500 group-hover:scale-105"
                               onError={(e) => {
                                 e.currentTarget.src = view === "exterior" ? "/images/jet-exterior.jpg" : "/images/jet-interior.jpg";
                               }}
@@ -540,15 +547,27 @@ export default function BookingResultsPage() {
                             <span>Add to compare</span>
                           </label>
 
-                          {/* Select Category button */}
-                          <button
-                            type="button"
-                            onClick={() => handleSelectCategory(cat.id)}
-                            className="btn-primary px-6 py-2.5 text-xs sm:text-sm flex items-center gap-2 shadow-sm"
-                          >
-                            <span>Select category</span>
-                            <ArrowRight className="w-4 h-4" />
-                          </button>
+                          <div className="flex items-center gap-2.5">
+                            {/* Explore Photos & Amenities Button */}
+                            <button
+                              type="button"
+                              onClick={() => setModalAircraft(cat)}
+                              className="btn-outline-dark px-4 py-2 text-xs flex items-center gap-1.5 font-semibold text-[#0F1420] hover:border-[#C9A052]"
+                            >
+                              <Maximize2 className="w-3.5 h-3.5 text-[#C9A052]" />
+                              <span>Photos & Amenities</span>
+                            </button>
+
+                            {/* Select Category button */}
+                            <button
+                              type="button"
+                              onClick={() => handleSelectCategory(cat.id)}
+                              className="btn-primary px-6 py-2.5 text-xs sm:text-sm flex items-center gap-2 shadow-sm"
+                            >
+                              <span>Select category</span>
+                              <ArrowRight className="w-4 h-4" />
+                            </button>
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -690,6 +709,14 @@ export default function BookingResultsPage() {
           </div>
         </div>
       )}
+
+      {/* Interactive Aircraft Specifications & Multi-Angle Modal */}
+      <AircraftModal
+        aircraft={modalAircraft}
+        isOpen={!!modalAircraft}
+        onClose={() => setModalAircraft(null)}
+        onSelectCategory={handleSelectCategory}
+      />
     </div>
   );
 }

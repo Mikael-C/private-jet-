@@ -5,21 +5,22 @@ import Footer from "@/components/layout/Footer";
 import Chatbot from "@/components/ui/Chatbot";
 
 export const metadata: Metadata = {
-  title: "SKYVANTAGE | Private Jet Charter — A Higher Perspective on Travel",
+  title: "Orbelo | Private Aviation — Elevated Travel, Defined by You",
   description:
-    "Private jet charter, shaped around you. Travel on your terms, with every detail considered. SKYVANTAGE — a higher perspective on private travel.",
+    "Bespoke private jet charter, shaped around you. Travel on your terms with transparent pricing, verified operators, and seamless global flight coordination. Orbelo Private Aviation.",
   keywords: [
+    "Orbelo",
+    "Orbelo Private Aviation",
     "private jet charter",
     "private aviation",
-    "jet charter",
     "business jet",
     "luxury aviation",
     "private flight booking",
-    "SKYVANTAGE",
+    "empty legs",
   ],
   openGraph: {
-    title: "SKYVANTAGE | Private Jet Charter",
-    description: "Your time. Your destination. Your private sky.",
+    title: "Orbelo | Elevated Private Aviation",
+    description: "Your time. Your destination. Your private sky. Elevated private aviation, defined by you.",
     type: "website",
   },
 };

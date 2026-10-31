@@ -44,8 +44,12 @@ export default function BookingConfirmationPage() {
 
   const charterPrice =
     basePrice > 0 ? basePrice : selectedAircraft.illustrativeTrip.price || 20500;
-  const handlingFee = 1200;
-  const taxesFee = 800;
+  const numLegs =
+    booking.tripType === "multi-city" && booking.legs && booking.legs.length > 0
+      ? booking.legs.length
+      : 1;
+  const handlingFee = 1200 * numLegs;
+  const taxesFee = 800 * numLegs;
   const totalPaid = charterPrice + handlingFee + taxesFee + servicesTotal;
 
   const firstName = booking.bookingContact.firstName || "Valued Client";
@@ -80,10 +84,10 @@ export default function BookingConfirmationPage() {
     const icsContent = [
       "BEGIN:VCALENDAR",
       "VERSION:2.0",
-      "PRODID:-//SKYVANTAGE//Private Jet Charter//EN",
+      "PRODID:-//Orbelo//Private Aviation//EN",
       "CALSCALE:GREGORIAN",
       "BEGIN:VEVENT",
-      `SUMMARY:SKYVANTAGE Private Charter: ${fromCity} to ${toCity}`,
+      `SUMMARY:Orbelo Private Charter: ${fromCity} to ${toCity}`,
       `DESCRIPTION:Private charter aboard ${selectedAircraft.name}. Booking Reference: ${ref}. Check-in 15 min prior to departure.`,
       `LOCATION:${fromCity} VIP Private Terminal`,
       `STATUS:CONFIRMED`,
@@ -95,7 +99,7 @@ export default function BookingConfirmationPage() {
     const url = window.URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.setAttribute("download", `skyvantage-flight-${ref || "charter"}.ics`);
+    link.setAttribute("download", `orbelo-flight-${ref || "charter"}.ics`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

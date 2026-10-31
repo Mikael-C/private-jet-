@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Instagram, Linkedin, ArrowUpRight } from "lucide-react";
+import OrbeloLogo from "@/components/ui/OrbeloLogo";
 
 export default function Footer() {
   return (
@@ -14,26 +15,21 @@ export default function Footer() {
             <Link
               href="/"
               className="inline-flex items-center gap-2 text-white group focus:outline-none"
-              aria-label="SKYVANTAGE Home"
+              aria-label="Orbelo Private Aviation Home"
             >
-              <span className="font-display text-2xl font-bold tracking-widest text-white uppercase group-hover:text-gold-light transition-colors">
-                SKYVANTAGE
-              </span>
-              <span className="text-gold text-xs font-bold leading-none transform -rotate-12 group-hover:rotate-0 transition-transform">
-                ▲
-              </span>
+              <OrbeloLogo size="md" variant="gold" />
             </Link>
 
             <p className="text-sm font-body text-white/70 leading-relaxed max-w-sm">
-              A higher perspective on private travel. Personally considered, from start to finish.
+              Elevated private aviation, defined by you. Bespoke charters, verified operators, and seamless global flight coordination.
             </p>
 
             <div>
               <a
-                href="mailto:charter@skyvantage.com"
+                href="mailto:charter@orbelo.com"
                 className="text-sm font-body text-white/90 hover:text-gold transition-colors inline-flex items-center gap-1.5"
               >
-                <span>charter@skyvantage.com</span>
+                <span>charter@orbelo.com</span>
                 <ArrowUpRight className="w-3.5 h-3.5 text-gold" />
               </a>
             </div>
@@ -179,6 +175,14 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
+                <Link
+                  href="/fbo-directory"
+                  className="hover:text-white hover:translate-x-0.5 transition-all inline-block"
+                >
+                  Global FBO Directory
+                </Link>
+              </li>
+              <li>
                 <a
                   href="https://wa.me/447010452726"
                   target="_blank"
@@ -195,13 +199,16 @@ export default function Footer() {
         {/* Bottom Bar & Legal Disclaimer */}
         <div className="pt-8 space-y-4">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-xs font-body text-white/50">
-            <p>© 2026 SKYVANTAGE. All rights reserved.</p>
+            <p>© 2026 Orbelo Private Aviation. All rights reserved.</p>
             <div className="flex items-center gap-6">
               <Link href="/privacy" className="hover:text-white transition-colors">
                 Privacy
               </Link>
               <Link href="/terms" className="hover:text-white transition-colors">
                 Terms
+              </Link>
+              <Link href="/fbo-directory" className="hover:text-white transition-colors">
+                FBO Directory
               </Link>
               <Link href="/cookies" className="hover:text-white transition-colors">
                 Cookies
@@ -210,7 +217,7 @@ export default function Footer() {
           </div>
 
           <p className="text-[11px] font-body text-white/40 leading-relaxed max-w-4xl">
-            Flights are subject to operator confirmation, aircraft availability and applicable charter terms. Destination imagery is for inspiration.
+            Flights and quotations are subject to operator availability, certified crew qualifications, airport operational limitations, and applicable charter regulations. Special airfields (including Saint-Tropez La Môle LFTZ and alpine altiports) require aerodrome-specific qualifications and payload weight verification.
           </p>
         </div>
       </div>

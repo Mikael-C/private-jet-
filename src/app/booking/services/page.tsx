@@ -119,6 +119,21 @@ export default function AdditionalServicesPage() {
               </div>
             </div>
 
+            {/* White-Glove Concierge Discretion Notice */}
+            <div className="bg-[#0F1420] text-white rounded-2xl p-5 border border-[#C9A052]/30 flex items-start gap-3.5 shadow-sm">
+              <div className="w-8 h-8 rounded-full bg-[#C9A052]/20 flex items-center justify-center text-[#C9A052] flex-shrink-0 mt-0.5">
+                <Lock className="w-4 h-4" />
+              </div>
+              <div className="text-xs font-body text-gray-300 leading-relaxed space-y-1">
+                <span className="text-[#C9A052] font-bold block uppercase tracking-wider text-[11px]">
+                  Concierge Privacy &amp; Discreet Coordination
+                </span>
+                <p>
+                  All bespoke ground arrangements, VIP catering, and floral styling are coordinated directly and discreetly by your Orbelo flight concierge. Supplier contact details are managed internally on your behalf and provided in your final itinerary.
+                </p>
+              </div>
+            </div>
+
             {/* SERVICE 1: Signature Bespoke Catering */}
             {cateringItem && (
               <div
@@ -624,14 +639,29 @@ export default function AdditionalServicesPage() {
                         >
                           <option value="Dog">Dog (Canine)</option>
                           <option value="Cat">Cat (Feline)</option>
-                          <option value="Falcon">Falcon / Bird</option>
-                          <option value="Other">Other Domestic Pet</option>
+                          <option value="Falcon">Falcon / Raptor</option>
+                          <option value="Other">Other Companion Animal</option>
                         </select>
                       </div>
 
                       <div>
                         <label className="block text-[11px] font-semibold text-[#0F1420] uppercase tracking-wider mb-1">
-                          Pet Breed &amp; Name
+                          Pet Name
+                        </label>
+                        <input
+                          type="text"
+                          value={petItem.details?.petName || ""}
+                          onChange={(e) =>
+                            updateServiceDetail(petItem.id, "petName", e.target.value)
+                          }
+                          placeholder="e.g. Winston"
+                          className="input-field text-xs py-2"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] font-semibold text-[#0F1420] uppercase tracking-wider mb-1">
+                          Pet Breed
                         </label>
                         <input
                           type="text"
@@ -639,14 +669,16 @@ export default function AdditionalServicesPage() {
                           onChange={(e) =>
                             updateServiceDetail(petItem.id, "petBreed", e.target.value)
                           }
-                          placeholder="e.g. French Bulldog / Max"
+                          placeholder="e.g. French Bulldog / Golden Retriever"
                           className="input-field text-xs py-2"
                         />
                       </div>
+                    </div>
 
+                    <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
                       <div>
                         <label className="block text-[11px] font-semibold text-[#0F1420] uppercase tracking-wider mb-1">
-                          Pet Weight (lbs or kg)
+                          Exact Weight
                         </label>
                         <input
                           type="text"
@@ -654,7 +686,51 @@ export default function AdditionalServicesPage() {
                           onChange={(e) =>
                             updateServiceDetail(petItem.id, "petWeight", e.target.value)
                           }
-                          placeholder="e.g. 24 lbs / 11 kg"
+                          placeholder="e.g. 12 kg (26 lbs)"
+                          className="input-field text-xs py-2"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] font-semibold text-[#0F1420] uppercase tracking-wider mb-1">
+                          ISO Microchip # (15 digits)
+                        </label>
+                        <input
+                          type="text"
+                          value={petItem.details?.microchipId || ""}
+                          onChange={(e) =>
+                            updateServiceDetail(petItem.id, "microchipId", e.target.value)
+                          }
+                          placeholder="e.g. 985141001234567"
+                          className="input-field text-xs py-2 font-mono"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] font-semibold text-[#0F1420] uppercase tracking-wider mb-1">
+                          Pet Passport / Cert #
+                        </label>
+                        <input
+                          type="text"
+                          value={petItem.details?.petPassportNumber || ""}
+                          onChange={(e) =>
+                            updateServiceDetail(petItem.id, "petPassportNumber", e.target.value)
+                          }
+                          placeholder="e.g. EU-FR-2024-98765"
+                          className="input-field text-xs py-2 font-mono"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] font-semibold text-[#0F1420] uppercase tracking-wider mb-1">
+                          Rabies Vaccine Date
+                        </label>
+                        <input
+                          type="date"
+                          value={petItem.details?.rabiesVaccineDate || ""}
+                          onChange={(e) =>
+                            updateServiceDetail(petItem.id, "rabiesVaccineDate", e.target.value)
+                          }
                           className="input-field text-xs py-2"
                         />
                       </div>
@@ -679,6 +755,13 @@ export default function AdditionalServicesPage() {
                           <strong>Pet Documentation &amp; Passport Verified:</strong> I confirm that this pet possesses an up-to-date International Pet Passport (or Veterinary Health Certificate), an ISO 11784/11785 microchip, and valid rabies vaccination as required by sovereign destination authorities.
                         </span>
                       </label>
+                    </div>
+
+                    <div className="p-3 bg-amber-50 rounded-xl border border-amber-200/60 text-[11px] text-amber-900 flex items-start gap-2">
+                      <span className="text-base">🐕</span>
+                      <span>
+                        <strong>In-Cabin VIP Comfort:</strong> Your companion travels unrestricted beside you in the executive cabin without crates or cages. Organic treats, bedding, and hydration bowls are prepared by our concierge.
+                      </span>
                     </div>
                   </div>
                 )}

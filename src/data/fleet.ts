@@ -1,3 +1,19 @@
+export interface AircraftPhoto {
+  url: string;
+  label: string;
+  description: string;
+}
+
+export interface AircraftSpecsDetail {
+  seatingDetail: string;
+  lavatoryDetail: string;
+  galleyDetail: string;
+  luggageDetail: string;
+  berthingBeds: string;
+  wifiConnectivity: string;
+  cabinAltitude: string;
+}
+
 export interface Aircraft {
   id: string;
   name: string;
@@ -41,6 +57,8 @@ export interface Aircraft {
   imageExterior: string;
   imageInterior: string;
   imageGallery: string[];
+  multiAnglePhotos?: AircraftPhoto[];
+  specsDetail?: AircraftSpecsDetail;
   // Features
   amenities: string[];
   highlights: string[];
@@ -88,6 +106,42 @@ export const jetCategoriesData: Aircraft[] = [
       "/images/fleet/turboprop/gallery-2.jpg",
       "/images/fleet/turboprop/gallery-3.jpg",
     ],
+    multiAnglePhotos: [
+      {
+        url: "/images/fleet/turboprop/exterior.jpg",
+        label: "3/4 Ramp Angle Exterior",
+        description: "Distinctive ramp stance with high-lift wing profile and short-field gear",
+      },
+      {
+        url: "/images/fleet/turboprop/interior.jpg",
+        label: "Executive Cabin & Seating",
+        description: "Supple hand-stitched leather club armchairs and wood veneer cabinetry",
+      },
+      {
+        url: "/images/fleet/turboprop/gallery-1.jpg",
+        label: "Club Conference Layout",
+        description: "Facing club seats with dual fold-out executive worktables",
+      },
+      {
+        url: "/images/fleet/turboprop/gallery-2.jpg",
+        label: "Airborne Flight Profile",
+        description: "Fuel-efficient high cruise above regional weather",
+      },
+      {
+        url: "/images/fleet/turboprop/gallery-3.jpg",
+        label: "Enclosed Lavatory & Refreshments",
+        description: "Private aft lavatory with privacy door and forward beverage station",
+      },
+    ],
+    specsDetail: {
+      seatingDetail: "Club 4 executive layout + 2 forward-facing leather seats with 360° swivel capability and dual fold-out tables",
+      lavatoryDetail: "Private enclosed flushing aft lavatory with solid pocket privacy doors and vanity mirror",
+      galleyDetail: "Forward executive refreshment center with chilled beverage compartment, dry artisan snacks, and coffee thermos",
+      luggageDetail: "40 cu ft pressurized internal/external baggage compartment, accessible inflight, accommodates 5-6 standard suitcases",
+      berthingBeds: "Individual ergonomic seats with deep recline comfort",
+      wifiConnectivity: "High-speed 4G air-to-ground connectivity with 110V AC and USB power at every seat",
+      cabinAltitude: "Pressurized executive cabin maintaining sea-level pressure up to 15,000 ft",
+    },
     amenities: [
       "Pressurized executive cabin",
       "Club seating configuration",
@@ -138,6 +192,42 @@ export const jetCategoriesData: Aircraft[] = [
       "/images/fleet/piston/gallery-2.jpg",
       "/images/fleet/piston/gallery-3.jpg",
     ],
+    multiAnglePhotos: [
+      {
+        url: "/images/fleet/piston/exterior.jpg",
+        label: "3/4 Ramp Angle Exterior",
+        description: "Aerodynamic composite airframe with modern safety features",
+      },
+      {
+        url: "/images/fleet/piston/interior.jpg",
+        label: "Executive Cabin Seating",
+        description: "Premium automotive-style leather seats with active noise canceling",
+      },
+      {
+        url: "/images/fleet/piston/gallery-1.jpg",
+        label: "Cockpit & Avionics View",
+        description: "Integrated glass cockpit with dual flight management systems",
+      },
+      {
+        url: "/images/fleet/piston/gallery-2.jpg",
+        label: "Airborne Cruise Profile",
+        description: "Nimble point-to-point transit bypassing congested airline hubs",
+      },
+      {
+        url: "/images/fleet/piston/gallery-3.jpg",
+        label: "Airstrips & Island Landing",
+        description: "Direct landing capability on short grass or paved regional airstrips",
+      },
+    ],
+    specsDetail: {
+      seatingDetail: "Luxury leather bucket seating for 3-4 passengers with center console armrests and headset jacks",
+      lavatoryDetail: "No lavatory on board (mission profile designed for fast direct flights under 90 minutes)",
+      galleyDetail: "Compact in-cabin chilled beverage and snack amenity console",
+      luggageDetail: "26 cu ft exterior aft baggage locker, accommodates 3-4 soft duffel bags and personal carry-ons",
+      berthingBeds: "N/A — rapid regional transit",
+      wifiConnectivity: "Bluetooth device audio pairing and digital flight tracker",
+      cabinAltitude: "High-performance naturally aspirated air conditioning system",
+    },
     amenities: [
       "Leather executive seating",
       "Air-conditioned cabin",
@@ -185,6 +275,42 @@ export const jetCategoriesData: Aircraft[] = [
       "/images/fleet/citation-cj3-plus/gallery-2.jpg",
       "/images/fleet/citation-cj3-plus/gallery-3.jpg",
     ],
+    multiAnglePhotos: [
+      {
+        url: "/images/fleet/citation-cj3-plus/exterior.jpg",
+        label: "3/4 Ramp Angle Exterior",
+        description: "Sleek swept-wing silhouette with dual high-bypass turbofan engines",
+      },
+      {
+        url: "/images/fleet/citation-cj3-plus/interior.jpg",
+        label: "Executive Club Interior",
+        description: "Club 4 configuration with premium leather and ambient LED lighting",
+      },
+      {
+        url: "/images/fleet/citation-cj3-plus/gallery-1.jpg",
+        label: "Workstation & Fold-Out Tables",
+        description: "Fine wood veneer tables for inflight laptop work and catering",
+      },
+      {
+        url: "/images/fleet/citation-cj3-plus/gallery-2.jpg",
+        label: "Airborne Flight Profile",
+        description: "Cruising smoothly at FL410 high altitude above airline traffic",
+      },
+      {
+        url: "/images/fleet/citation-cj3-plus/gallery-3.jpg",
+        label: "Private Lavatory & Storage",
+        description: "Enclosed aft toilet with privacy curtain/door and coat storage",
+      },
+    ],
+    specsDetail: {
+      seatingDetail: "Club 4 leather seating configuration with fold-out executive writing tables and individual climate control",
+      lavatoryDetail: "Enclosed private aft lavatory with flushing toilet and solid sliding privacy pocket door",
+      galleyDetail: "Forward mini-bar refreshment center with hot coffee thermos, chilled water, and premium snacks",
+      luggageDetail: "45 cu ft dual nose and tail baggage compartments, holds 4-5 medium suitcases plus ski equipment",
+      berthingBeds: "Deep recline leather seats for daytime resting",
+      wifiConnectivity: "Gogo AVANCE L3 in-flight Wi-Fi for messaging, email, and live flight tracking",
+      cabinAltitude: "FL410 cruise ceiling with comfortable 8,000 ft equivalent cabin pressure",
+    },
     amenities: [
       "Club 4 leather seating",
       "In-cabin beverage and snack storage",
@@ -232,6 +358,42 @@ export const jetCategoriesData: Aircraft[] = [
       "/images/fleet/phenom-300e/gallery-2.jpg",
       "/images/fleet/phenom-300e/gallery-3.jpg",
     ],
+    multiAnglePhotos: [
+      {
+        url: "/images/fleet/phenom-300e/exterior.jpg",
+        label: "3/4 Ramp Angle Exterior",
+        description: "Award-winning clean-sheet design with T-tail and swept winglets",
+      },
+      {
+        url: "/images/fleet/phenom-300e/interior.jpg",
+        label: "Cabin Interior & Flat Floor",
+        description: "Oval Lite cabin cross-section providing expansive head and shoulder room",
+      },
+      {
+        url: "/images/fleet/phenom-300e/gallery-1.jpg",
+        label: "Club 4 Executive Arrangement",
+        description: "Fully articulating leather armchairs with swivel and tracking",
+      },
+      {
+        url: "/images/fleet/phenom-300e/gallery-2.jpg",
+        label: "Airborne Cruise Profile",
+        description: "High-speed cruise at Mach 0.80 across Europe and North America",
+      },
+      {
+        url: "/images/fleet/phenom-300e/gallery-3.jpg",
+        label: "Enclosed Lavatory & Vanity",
+        description: "Private aft flushing lavatory with porcelain sink, running water, lighted vanity mirror, and window",
+      },
+    ],
+    specsDetail: {
+      seatingDetail: "7-8 passenger executive layout with double club 4 or club 4 plus 2-place divan and belted lavatory seat",
+      lavatoryDetail: "Fully enclosed aft private flushing lavatory with porcelain sink, running water, lighted vanity mirror, and window",
+      galleyDetail: "Full refreshment center with dual ice drawers, Nespresso machine, wine storage, and catering prep",
+      luggageDetail: "84 cu ft best-in-class exterior heated baggage hold, accommodates 8 large suitcases, golf bags, and winter gear",
+      berthingBeds: "Full tracking and swivel seats reclinable to near lie-flat for relaxed sleep",
+      wifiConnectivity: "Gogo AVANCE L5 / SwiftBroadband high-speed internet with audio/video streaming",
+      cabinAltitude: "Best-in-class 6,600 ft cabin altitude at 45,000 ft",
+    },
     amenities: [
       "Club seating with executive fold-out tables",
       "High-speed onboard connectivity",
@@ -280,6 +442,42 @@ export const jetCategoriesData: Aircraft[] = [
       "/images/fleet/learjet-75-liberty/gallery-2.jpg",
       "/images/fleet/learjet-75-liberty/gallery-3.jpg",
     ],
+    multiAnglePhotos: [
+      {
+        url: "/images/fleet/learjet-75-liberty/exterior.jpg",
+        label: "3/4 Ramp Angle Exterior",
+        description: "Powerful ramp presence with sleek fuselage and transcontinental range",
+      },
+      {
+        url: "/images/fleet/learjet-75-liberty/interior.jpg",
+        label: "Stand-Up Executive Cabin",
+        description: "Spacious 5ft 9in stand-up aisle with hand-stitched leather upholstery",
+      },
+      {
+        url: "/images/fleet/learjet-75-liberty/gallery-1.jpg",
+        label: "Executive Seating & Dining",
+        description: "Dual club 4 seating zones with oversized fold-out conference tables",
+      },
+      {
+        url: "/images/fleet/learjet-75-liberty/gallery-2.jpg",
+        label: "Airborne Flight Profile",
+        description: "Fast Mach 0.82 transcontinental cruise above commercial airline corridors",
+      },
+      {
+        url: "/images/fleet/learjet-75-liberty/gallery-3.jpg",
+        label: "Enclosed Lavatory & Vanity Suite",
+        description: "Private aft lavatory with solid pocket doors, illuminated vanity, and wardrobe",
+      },
+    ],
+    specsDetail: {
+      seatingDetail: "Stand-up 8-9 passenger cabin featuring club 4 executive seating, two forward facing chairs, and 2-place side divan",
+      lavatoryDetail: "Enclosed private aft lavatory with solid sliding pocket door, flushing toilet, vanity counter, and sink",
+      galleyDetail: "Full galley equipped with microwave, warming oven, crystal glassware storage, and espresso maker",
+      luggageDetail: "90 cu ft exterior baggage bay with interior in-flight access coat closet, holds 8-9 full size bags",
+      berthingBeds: "Berthing divan and club seats convert into 2-3 comfortable sleeping berths",
+      wifiConnectivity: "High-speed satellite connectivity, international VoIP calling, and individual USB-C fast charging",
+      cabinAltitude: "Low cabin altitude pressure ensuring refreshed arrival",
+    },
     amenities: [
       "Stand-up cabin comfort",
       "Full galley with hot and cold catering prep",
@@ -328,6 +526,42 @@ export const jetCategoriesData: Aircraft[] = [
       "/images/fleet/praetor-600/gallery-2.jpg",
       "/images/fleet/praetor-600/gallery-3.jpg",
     ],
+    multiAnglePhotos: [
+      {
+        url: "/images/fleet/praetor-600/exterior.jpg",
+        label: "3/4 Ramp Angle Exterior",
+        description: "Imposing ramp presence with swept winglets and intercontinental capability",
+      },
+      {
+        url: "/images/fleet/praetor-600/interior.jpg",
+        label: "6ft Flat-Floor Cabin",
+        description: "Six-foot stand-up flat floor cabin with ultra-quiet acoustic engineering",
+      },
+      {
+        url: "/images/fleet/praetor-600/gallery-1.jpg",
+        label: "Double Club Seating & Berthing",
+        description: "Full lie-flat berthable seating for transatlantic overnight sleep",
+      },
+      {
+        url: "/images/fleet/praetor-600/gallery-2.jpg",
+        label: "Airborne Cruise Profile",
+        description: "Transatlantic nonstop range from London to New York or Dubai",
+      },
+      {
+        url: "/images/fleet/praetor-600/gallery-3.jpg",
+        label: "Enclosed Lavatory & Gourmet Galley",
+        description: "Aft vacuum lavatory with vanity wardrobe and forward gourmet kitchen",
+      },
+    ],
+    specsDetail: {
+      seatingDetail: "Spacious 9-10 passenger stand-up cabin (6ft tall) with double club seating and 3-place berthing divan",
+      lavatoryDetail: "Spacious enclosed private aft lavatory with lighted vanity, warm water faucet, wardrobe closet, and vacuum toilet",
+      galleyDetail: "Gourmet wet galley with convection oven, microwave, espresso bar, refrigerated wine chiller, and crystal glassware",
+      luggageDetail: "106 cu ft fully heated and pressurized baggage bay accessible throughout the flight",
+      berthingBeds: "Divan and facing club chairs convert into 4 lie-flat beds with custom memory foam overlays",
+      wifiConnectivity: "Ka-Band ultra-fast global satellite Wi-Fi with streaming video, 4K HD cabin monitors",
+      cabinAltitude: "5,800 ft cabin altitude at FL450 with HEPA hospital-grade air filtration",
+    },
     amenities: [
       "6-foot stand-up flat floor cabin",
       "Full galley with microwave, oven & espresso bar",
@@ -376,6 +610,42 @@ export const jetCategoriesData: Aircraft[] = [
       "/images/fleet/challenger-350/gallery-2.jpg",
       "/images/fleet/challenger-350/gallery-3.jpg",
     ],
+    multiAnglePhotos: [
+      {
+        url: "/images/fleet/challenger-350/exterior.jpg",
+        label: "3/4 Ramp Angle Exterior",
+        description: "Wide-body heavy jet ramp presence with transcontinental range",
+      },
+      {
+        url: "/images/fleet/challenger-350/interior.jpg",
+        label: "Multi-Zone Luxury Cabin",
+        description: "Two distinct living zones with dedicated flight attendant service",
+      },
+      {
+        url: "/images/fleet/challenger-350/gallery-1.jpg",
+        label: "Executive Boardroom Table",
+        description: "Four-place conference dining group with large executive table",
+      },
+      {
+        url: "/images/fleet/challenger-350/gallery-2.jpg",
+        label: "Airborne Long-Haul Cruise",
+        description: "Nonstop intercontinental flights connecting New York to London",
+      },
+      {
+        url: "/images/fleet/challenger-350/gallery-3.jpg",
+        label: "Master Lavatory & Full Galley",
+        description: "Spacious aft lavatory suite with vanity, large closet, and chef galley",
+      },
+    ],
+    specsDetail: {
+      seatingDetail: "10-14 passenger multi-zone cabin: forward 4-seat conference club, mid-cabin 4-place dining/conference table, and aft 3-place berthing divan",
+      lavatoryDetail: "Forward crew lavatory + expansive private aft executive lavatory with full vanity, luxury amenities, and wardrobe",
+      galleyDetail: "Full culinary gourmet galley with convection oven, microwave, refrigerator, Nespresso machine, and flight attendant station",
+      luggageDetail: "140 cu ft internal/external baggage compartment, accessible inflight, accommodates 12-15 full size suitcases",
+      berthingBeds: "Accommodates up to 6 sleeping guests with full lie-flat berthing divans and berthable club pairs",
+      wifiConnectivity: "Dual-band global Ka/Ku satellite Wi-Fi with Apple AirPlay, Bluetooth audio, and HDMI connectivity",
+      cabinAltitude: "4,800 ft cabin altitude pressure at 41,000 ft",
+    },
     amenities: [
       "Dedicated cabin flight attendant",
       "Two distinct cabin living zones",
@@ -424,6 +694,42 @@ export const jetCategoriesData: Aircraft[] = [
       "/images/fleet/global-7500/gallery-2.jpg",
       "/images/fleet/global-7500/gallery-3.jpg",
     ],
+    multiAnglePhotos: [
+      {
+        url: "/images/fleet/global-7500/exterior.jpg",
+        label: "3/4 Ramp Angle Exterior",
+        description: "Flagship global ramp presence with four living spaces and transpacific range",
+      },
+      {
+        url: "/images/fleet/global-7500/interior.jpg",
+        label: "Master Suite & Living Room",
+        description: "Private stateroom with double bed, entertainment lounge, and club salon",
+      },
+      {
+        url: "/images/fleet/global-7500/gallery-1.jpg",
+        label: "Executive Conference Suite",
+        description: "Six-place dining suite for multi-course meals and boardroom meetings",
+      },
+      {
+        url: "/images/fleet/global-7500/gallery-2.jpg",
+        label: "High-Altitude Flagship Cruise",
+        description: "Mach 0.925 cruise connecting London to Los Angeles or Tokyo nonstop",
+      },
+      {
+        url: "/images/fleet/global-7500/gallery-3.jpg",
+        label: "En-Suite Shower & Dual Restrooms",
+        description: "Lavish master en-suite with granite vanity, optional stand-up shower, and crew lavatory",
+      },
+    ],
+    specsDetail: {
+      seatingDetail: "14-19 passenger 4-zone flagship cabin: Club lounge, 6-place dining conference suite, private master stateroom with double bed, and crew rest area",
+      lavatoryDetail: "Dual private lavatories including forward crew lavatory and lavish aft master en-suite with granite vanity and available private shower",
+      galleyDetail: "Commercial-grade gourmet forward galley with dual convection ovens, microwave, chillers, wine cellars, and dedicated cabin attendant work area",
+      luggageDetail: "195 cu ft pressurized and walk-in accessible baggage hold holding up to 20 full size cases plus wardrobe racks",
+      berthingBeds: "Sleeps up to 8 guests in true beds including a dedicated permanent master stateroom double bed",
+      wifiConnectivity: "Global ultra-high-speed Ka-band satellite broadband with unlimited 4K streaming and private conferencing",
+      cabinAltitude: "Ultra-low cabin altitude of 4,000 ft at FL450 with 100% fresh air circulation every 90 seconds",
+    },
     amenities: [
       "Four separate cabin living zones",
       "Private master bedroom with double bed",
@@ -472,6 +778,42 @@ export const jetCategoriesData: Aircraft[] = [
       "/images/fleet/gulfstream-g650er/gallery-2.jpg",
       "/images/fleet/gulfstream-g650er/gallery-3.jpg",
     ],
+    multiAnglePhotos: [
+      {
+        url: "/images/fleet/gulfstream-g650er/exterior.jpg",
+        label: "3/4 Ramp Angle Exterior",
+        description: "Commercial bizliner airframe delivering unmatched ramp scale and prestige",
+      },
+      {
+        url: "/images/fleet/gulfstream-g650er/interior.jpg",
+        label: "Grand Penthouse Salon",
+        description: "Expansive residential living room with residential sofas and dining for 12",
+      },
+      {
+        url: "/images/fleet/gulfstream-g650er/gallery-1.jpg",
+        label: "Executive Boardroom Suite",
+        description: "Complete airborne boardroom with high-definition video conferencing",
+      },
+      {
+        url: "/images/fleet/gulfstream-g650er/gallery-2.jpg",
+        label: "Intercontinental VIP Flight",
+        description: "Worldwide nonstop range for heads of state and large delegations",
+      },
+      {
+        url: "/images/fleet/gulfstream-g650er/gallery-3.jpg",
+        label: "Master Bedroom & Spa Bath",
+        description: "Presidential bedroom with queen bed, en-suite rain shower, and multiple guest restrooms",
+      },
+    ],
+    specsDetail: {
+      seatingDetail: "20-50 passenger VIP layout: Private master bedroom with king bed, executive boardroom with 8 conference seats, forward lounge with plush sofas",
+      lavatoryDetail: "Multiple private lavatories, including master stateroom en-suite with stand-up rain shower, marble sink, and guest restrooms",
+      galleyDetail: "Full restaurant-grade commercial galley capable of preparing multi-course fine dining for 30+ guests simultaneously",
+      luggageDetail: "350+ cu ft lower cargo hold accommodating 50+ suitcases, golf sets, and outsized luxury cargo",
+      berthingBeds: "Private master bedroom with master double bed plus 10+ lie-flat berthing sleeper suites",
+      wifiConnectivity: "Redundant dual-satellite Ku/Ka system with uninterrupted worldwide coverage",
+      cabinAltitude: "Optimized low-altitude pressurized cabin atmosphere",
+    },
     amenities: [
       "Presidential master stateroom with queen bed",
       "Executive conference dining room for 12",
