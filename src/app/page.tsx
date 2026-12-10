@@ -1,29 +1,26 @@
-import Hero from "@/components/landing/Hero";
-import FlightSearch from "@/components/landing/FlightSearch";
-import CharterAdvantage from "@/components/landing/CharterAdvantage";
-import FleetPreview from "@/components/landing/FleetPreview";
-import BenefitsHighlight from "@/components/landing/BenefitsHighlight";
-import CabinExperience from "@/components/landing/CabinExperience";
-import HowItWorks from "@/components/landing/HowItWorks";
-import Destinations from "@/components/landing/Destinations";
-import CharterConfidence from "@/components/landing/CharterConfidence";
-import FAQ from "@/components/landing/FAQ";
-import CTA from "@/components/landing/CTA";
+import Hero from "@/components/orbaero/Hero";
+import Aircraft from "@/components/orbaero/Aircraft";
+import FolioSection from "@/components/orbaero/FolioSection";
+import VerifyCurator from "@/components/orbaero/VerifyCurator";
+import Enquire from "@/components/orbaero/Enquire";
+import { Curators, Founder, HowItWorks, Porthole, PromiseSection, Routes, Ticker, Trust } from "@/components/orbaero/Sections";
 
 export default function Home() {
   return (
-    <>
+    <div className="oa">
       <Hero />
-      <FlightSearch />
-      <CharterAdvantage />
-      <FleetPreview />
-      <BenefitsHighlight />
-      <CabinExperience />
+      <Ticker />
+      <PromiseSection />
+      <Porthole />
       <HowItWorks />
-      <Destinations />
-      <CharterConfidence />
-      <FAQ />
-      <CTA />
-    </>
+      <Aircraft />
+      <FolioSection />
+      <Routes />
+      <Curators />
+      <VerifyCurator />
+      <Trust />
+      <Founder photo={process.env.NEXT_PUBLIC_FOUNDER_PHOTO || undefined} />
+      <Enquire />
+    </div>
   );
 }

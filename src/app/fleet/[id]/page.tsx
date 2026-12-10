@@ -70,7 +70,7 @@ export default function AircraftDetailPage() {
   return (
     <div className="min-h-screen bg-white">
       {/* Top Header Bar */}
-      <section className="bg-[#F5F2EC] pt-32 pb-12 md:pt-36 md:pb-16 px-6 md:px-12 lg:px-20 border-b border-[#E8E5DF]">
+      <section className="bg-[#F5F2EC] pt-10 pb-12 md:pt-20 md:pb-16 px-6 md:px-12 lg:px-20 border-b border-[#E8E5DF]">
         <div className="max-w-7xl mx-auto">
           {/* Back link */}
           <Link

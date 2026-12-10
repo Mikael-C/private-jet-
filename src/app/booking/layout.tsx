@@ -29,7 +29,7 @@ export default function BookingLayout({
 
   return (
     <BookingProvider>
-      <div className="min-h-screen bg-white pt-20 lg:pt-24 text-gray-900">
+      <div className="min-h-screen bg-white text-gray-900">
         <StepProgress currentStep={currentStep} />
         <div className="w-full">{children}</div>
       </div>

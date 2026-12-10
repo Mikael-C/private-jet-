@@ -1,52 +1,42 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import "@fontsource/cormorant-garamond/500.css";
+import "@fontsource/cormorant-garamond/600.css";
+import "@fontsource/cormorant-garamond/500-italic.css";
+import "@fontsource-variable/jost/wght.css";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/ibm-plex-mono/500.css";
 import "./globals.css";
-import Navbar from "@/components/layout/Navbar";
-import Footer from "@/components/layout/Footer";
-import Chatbot from "@/components/ui/Chatbot";
+import "./orbaero.css";
+import SiteHeader from "@/components/orbaero/SiteHeader";
+import SiteFooter from "@/components/orbaero/SiteFooter";
 
 export const metadata: Metadata = {
-  title: "Orbelo | Private Aviation — Elevated Travel, Defined by You",
+  title: "OrbAero — Private charter. Let's Fly.",
   description:
-    "Bespoke private jet charter, shaped around you. Travel on your terms with transparent pricing, verified operators, and seamless global flight coordination. Orbelo Private Aviation.",
-  keywords: [
-    "Orbelo",
-    "Orbelo Private Aviation",
-    "private jet charter",
-    "private aviation",
-    "business jet",
-    "luxury aviation",
-    "private flight booking",
-    "empty legs",
-  ],
+    "Private jet charter across Africa, the Middle East, Europe and the Americas. A person answers every message, finds the right aircraft from vetted operators, and looks after every detail until you land.",
+  keywords: ["OrbAero", "private jet charter", "private aviation", "Lagos private jet", "Abuja Dubai charter", "business jet", "charter Curator"],
   openGraph: {
-    title: "Orbelo | Elevated Private Aviation",
-    description: "Your time. Your destination. Your private sky. Elevated private aviation, defined by you.",
+    title: "OrbAero — Let's Fly.",
+    description: "A human touch on every message. Precision behind every flight.",
     type: "website",
   },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export const viewport: Viewport = {
+  themeColor: "#131D2E",
+};
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap"
-          rel="stylesheet"
-        />
+        {/* Marks that JavaScript runs, so scroll reveals can start hidden (content stays visible without it) */}
+        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
       </head>
-      <body
-        className="font-sans antialiased bg-white text-gray-900"
-      >
-        <Navbar />
+      <body className="font-sans antialiased bg-white text-gray-900">
+        <SiteHeader />
         <main>{children}</main>
-        <Footer />
-        <Chatbot />
+        <SiteFooter />
       </body>
     </html>
   );

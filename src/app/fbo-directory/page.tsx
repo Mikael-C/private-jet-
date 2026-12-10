@@ -335,7 +335,7 @@ export default function FBODirectoryPage() {
   return (
     <div className="min-h-screen bg-white">
       {/* Hero Header */}
-      <section className="bg-[#0F1420] pt-32 pb-20 md:pt-40 md:pb-28 px-6 md:px-12 lg:px-20">
+      <section className="bg-[#0F1420] pt-14 pb-16 md:pt-24 md:pb-28 px-6 md:px-12 lg:px-20">
         <div className="max-w-7xl mx-auto">
           <Link
             href="/"

@@ -60,7 +60,7 @@ export default function AboutPage() {
   return (
     <div className="min-h-screen bg-white">
       {/* Hero Section */}
-      <section className="bg-[#F5F2EC] pt-32 pb-20 md:pt-40 md:pb-28 px-6 md:px-12 lg:px-20 border-b border-[#E8E5DF]">
+      <section className="bg-[#F5F2EC] pt-14 pb-16 md:pt-24 md:pb-28 px-6 md:px-12 lg:px-20 border-b border-[#E8E5DF]">
         <div className="max-w-7xl mx-auto">
           <p className="section-label">ABOUT SKYVANTAGE</p>
           <h1 className="heading-xl text-[#0F1420] max-w-4xl mb-6 whitespace-pre-line">

@@ -25,7 +25,7 @@ export default function StepProgress({ currentStep }: StepProgressProps) {
     <div className="w-full bg-white border-b border-[#E8E5DF]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5">
         {/* Mobile View */}
-        <div className="md:hidden flex items-center justify-between">
+        <div className="lg:hidden flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-full bg-[#0F1420] text-white flex items-center justify-center font-body text-xs font-semibold">
               {currentStep}
@@ -48,7 +48,7 @@ export default function StepProgress({ currentStep }: StepProgressProps) {
         </div>
 
         {/* Desktop View */}
-        <div className="hidden md:flex items-center justify-between w-full">
+        <div className="hidden lg:flex items-center justify-between w-full">
           {steps.map((step, index) => {
             const isCompleted = step.number < currentStep;
             const isActive = step.number === currentStep;

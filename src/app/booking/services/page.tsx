@@ -787,8 +787,8 @@ export default function AdditionalServicesPage() {
                   </div>
 
                   <div className="flex-1 space-y-1.5">
-                    <div className="flex items-start justify-between gap-4">
-                      <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="flex items-center gap-2 min-w-0">
                         <Crosshair className="w-4 h-4 text-[#C9A052]" />
                         <h3 className="font-display text-xl font-bold text-[#0F1420]">
                           {weaponItem.name}

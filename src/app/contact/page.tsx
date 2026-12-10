@@ -79,7 +79,7 @@ export default function ContactPage() {
   return (
     <div className="min-h-screen bg-white">
       {/* Hero Section */}
-      <section className="bg-white pt-32 pb-16 md:pt-40 md:pb-24 px-6 md:px-12 lg:px-20 border-b border-gray-100">
+      <section className="bg-white pt-14 pb-12 md:pt-24 md:pb-24 px-6 md:px-12 lg:px-20 border-b border-gray-100">
         <div className="max-w-7xl mx-auto">
           <p className="section-label">GET IN TOUCH</p>
           <h1 className="heading-xl text-[#0F1420] max-w-4xl mb-6">

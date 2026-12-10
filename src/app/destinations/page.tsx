@@ -42,7 +42,7 @@ export default function DestinationsPage() {
   return (
     <div className="min-h-screen bg-white">
       {/* Top Hero */}
-      <section className="bg-[#F5F2EC] pt-32 pb-20 md:pt-40 md:pb-28 px-6 md:px-12 lg:px-20 border-b border-[#E8E5DF]">
+      <section className="bg-[#F5F2EC] pt-14 pb-16 md:pt-24 md:pb-28 px-6 md:px-12 lg:px-20 border-b border-[#E8E5DF]">
         <div className="max-w-7xl mx-auto space-y-8">
           <div>
             <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white border border-[#E8E5DF] text-[#C9A052] text-xs font-semibold uppercase tracking-wider mb-4">
